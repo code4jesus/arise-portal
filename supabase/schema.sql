@@ -36,6 +36,15 @@ drop policy if exists "see own admin row" on public.admins;
 create policy "see own admin row" on public.admins for select to authenticated
   using (email = lower(auth.jwt() ->> 'email'));
 
+-- Table access for signed-in users (the policies above still decide which rows).
+-- Nobody signed out gets anything, and TRUNCATE (which skips the rules) is off.
+revoke all on public.docs, public.admins from anon;
+revoke truncate, trigger, references on public.docs, public.admins from authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
+grant select on public.admins to authenticated;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+
 -- 4. Merge fields into a document (used for "update"). Runs with the caller's rights,
 --    so the rules above still apply.
 create or replace function public.doc_merge(p_collection text, p_id text, p_patch jsonb)
@@ -44,6 +53,9 @@ returns void language sql security invoker set search_path = public as $$
      set data = data || p_patch, updated_at = now()
    where collection = p_collection and id = p_id;
 $$;
+
+revoke execute on function public.doc_merge(text,text,jsonb) from public, anon;
+grant execute on function public.doc_merge(text,text,jsonb) to authenticated;
 
 -- 5. Live updates between tabs and devices.
 alter table public.docs replica identity full;
