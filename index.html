@@ -266,6 +266,68 @@ ul.q li{margin:6px 0}
 @media(max-width:600px){.list thead{display:none}.list tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:12px 0;border-bottom:1px solid var(--line)}.list td{border:0;padding:3px 0}.list td.n{text-align:right}.list td.hm{display:none}}
 </style>
 
+<style>
+/* Daily Bread */
+.btile{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;margin:0 0 26px;padding:18px 22px}
+.btile .bt1{display:flex;flex-direction:column;gap:2px;min-width:150px}
+.btile h3{margin:0}
+.bchips{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.bchips .bchip{padding:7px 12px 7px 9px}
+.blist{display:grid;gap:8px}
+.bchip{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:3px;padding:12px 14px;cursor:pointer;background:var(--deep);min-height:44px;line-height:1.35}
+.bchip input{appearance:none;width:22px;height:22px;flex:none;margin:0;border:1.5px solid var(--dim);border-radius:2px;display:grid;place-content:center;cursor:pointer;background:#FBF8F1}
+.bchip input:checked{background:#14261A;border-color:#14261A}
+.bchip input:checked::after{content:"";width:11px;height:6px;border:2.5px solid #C9A961;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.bchip input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bchip b{font:700 15px var(--sans)}
+.bchip small{display:block;color:var(--dim);font-size:13.5px}
+.bchip.ck{background:#C9A961;border-color:#C9A961;color:#14261A}
+.bchip.ck small{color:#4F4C42}
+.bchip.off{cursor:default;opacity:.6}
+.bnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.bnav b{font:800 18px var(--disp);text-transform:uppercase;letter-spacing:.01em;margin:0 6px}
+.bnav .close{width:40px;height:40px;font-size:18px}
+.bnav .close:disabled{opacity:.3;cursor:default}
+.bstack{display:grid;gap:22px}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.bh h3{margin:0}
+.bq{display:block;margin:0 0 14px}
+.bq span{display:block;font-weight:600;margin-bottom:6px;line-height:1.45}
+.bf{display:block;width:100%;padding:12px 14px;font:16px var(--sans);background:var(--deep);border:1.5px solid var(--line);border-radius:2px;color:var(--cream)}
+textarea.bf{min-height:96px;resize:vertical;line-height:1.55}
+.bf:focus{outline:none;border-color:var(--gold)}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.lnk{color:var(--gold);font-weight:600}
+.yn{display:flex;gap:8px;margin:0 0 18px}
+.yn button{min-width:88px;min-height:44px;border:1.5px solid var(--line);border-radius:2px;background:var(--deep);font:800 14px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--cream)}
+.yn button.on{background:#14261A;border-color:#14261A;color:#F2EBDD}
+.bt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:18px 14px}
+.bt .c{border-top:3px solid var(--gold);padding-top:10px;display:flex;flex-direction:column;gap:2px}
+.bt .l{font:800 13px var(--disp);text-transform:uppercase;letter-spacing:.04em}
+.bt b.p{font:800 32px var(--disp);line-height:1.05}
+.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px;max-width:150px}
+.dots i{aspect-ratio:1;border-radius:2px;border:1px solid var(--line);background:#FBF8F1}
+.dots i.y{background:#C9A961;border-color:#C9A961}
+.dots i.n{border-color:#B4533C;background:rgba(180,83,60,.12)}
+.dots i.t{border-color:var(--cream)}
+.dots i.f{opacity:.45}
+.dots i.x{opacity:0}
+.bent{border-top:1px solid var(--line);padding:14px 0}
+.bent:first-of-type{border-top:0;padding-top:0}
+.bent ul{margin:4px 0 0;padding-left:18px}
+.bitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.bitem:first-child{border-top:0}
+.bitem .in{display:grid;gap:6px}
+.bitem .in input{width:100%;padding:9px 10px;background:var(--deep);border:1.5px solid var(--line);border-radius:2px;font-size:16px;color:var(--cream)}
+.bitem .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.bitem.off{opacity:.55}
+.dchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.dchips button{min-width:56px;min-height:44px;background:var(--deep);color:var(--cream);border:1.5px solid var(--line);border-radius:3px;font:800 13px var(--disp);text-transform:uppercase;letter-spacing:.03em}
+.dchips button.on{background:#14261A;color:#F2EBDD;border-color:#14261A}
+.dchips button.has{box-shadow:inset 0 -3px 0 #8C6A1F}
+@media(max-width:600px){.btile{padding:16px}.bchips .bchip{flex:1 1 calc(50% - 8px)}.bitem{grid-template-columns:minmax(0,1fr)}.bitem .acts{justify-content:flex-start}}
+</style>
+
 <div class="scrim" id="dlg" hidden></div>
 <script>
 {
@@ -371,12 +433,12 @@ let db=null,user=null,isAdmin=false,clients=[],checks={},customTasks=[],journal=
 let mode=store.get("arise-mode")||"admin",asId=store.get("arise-as")||"",sel={},filter="All",answers={};
 let sb=null,session=null,authMsg="",adminChecked=false,subFor=null,unsubs=[],daysOpen=store.get("arise-days")!=="0",dayNotes={},openDay=null,editingTask=null,lastFocus=null;
 
-const CLIENT_TABS=[["program","My program"],["journal","Journal"],["resources","Resources"],["about","About"]];
-const ADMIN_TABS=[["admin","Clients"],["curriculum","Program"],["quiz","Identity quiz"]];
+const CLIENT_TABS=[["program","My program"],["bread","Daily Bread"],["journal","Journal"],["resources","Resources"],["about","About"]];
+const ADMIN_TABS=[["admin","Clients"],["curriculum","Program"],["abread","Daily Bread"],["quiz","Identity quiz"]];
 function route(){const h=location.hash.slice(1);
   if(h.startsWith("a-"))return{v:"aclient",id:h.slice(2),admin:true};
-  if(h==="admin"||h==="quiz"||h==="curriculum")return{v:h,admin:true};
-  if(["program","journal","resources","about"].includes(h))return{v:h,admin:false};
+  if(h==="admin"||h==="quiz"||h==="curriculum"||h==="abread")return{v:h,admin:true};
+  if(["program","bread","journal","resources","about"].includes(h))return{v:h,admin:false};
   return{v:mode==="admin"&&isAdmin?"admin":"program",admin:mode==="admin"&&isAdmin}}
 function me(){return clients.find(c=>c.id===asId)||clients[0]||null}
 
@@ -414,11 +476,13 @@ function renderMain(){
   if(!ready)return $("#view").innerHTML=`<div class="state">${esc(loadErr||"Loading…")}</div>`;
   if(r.v==="admin")return renderAdmin();
   if(r.v==="curriculum")return renderCurriculum();
+  if(r.v==="abread")return renderBreadAdmin();
   if(r.v==="aclient"){const c=clients.find(x=>x.id===r.id);if(c)return renderAClient(c);return renderAdmin()}
   const c=me();
   if(!c)return $("#view").innerHTML=`<div class="box state"><h2>No program yet</h2><p>Your 12 weeks show up here once you've taken the identity quiz.</p>${isAdmin?`<a class="btn" href="#quiz">Take the quiz</a>`:""}</div>`;
   watch(c.id);
   if(r.v==="journal")return renderJournal(c,false);
+  if(r.v==="bread")return renderBread(c);
   if(r.v==="resources")return renderResources(c);
   renderProgram(c,false);
 }
@@ -539,11 +603,12 @@ function renderProgram(c){
   $("#view").innerHTML=`<div class="head"><div><p class="k">The ARISE Framework</p><h1>Welcome back, ${esc(first)}</h1>
    <div class="row"><span class="tag">${esc(LBL[c.type]||"ARISE")}</span><span class="dim">${statusOf(now,c)} · ${fmt(parse(c.start))} to ${fmt(addDays(parse(c.start),83))}</span></div></div>
    <a class="btn ghost sm" href="#journal">Open your journal</a></div>
+   ${breadTile(c)}
    ${trackHTML(c,true,w)}
    <p class="dim" style="font-size:14px;margin:10px 0 0">Each week opens a week before it starts. Finished weeks stay open to look back on.</p>
    <div class="two">${weekBox(w,c)}${daysHTML(c,w,false)}</div>
    ${calHTML(c,true)}`;
-  bindWeek(c,w);bindCal(c);
+  bindWeek(c,w);bindCal(c);bindBreadChecks(c);
 }
 
 /* ---------- client: journal ---------- */
@@ -613,7 +678,7 @@ function renderAbout(){
    <p class="dim">Then I found where my identity actually lies: in Jesus. Later came a year full of things my wife and I couldn't control, and instead of coming apart, I felt a peace I can't explain any other way.</p>
    <p class="dim" style="margin:0">ARISE is the path I walked. My job is to walk it with you, every step.</p></div>
    <div class="box" style="margin-top:18px"><h3>How it works</h3>
-   <ul class="q"><li>A weekly 45-minute call, one on one</li><li>A week-by-week path that opens as you go</li><li>Daily tasks: scripture, journaling, declarations</li><li>A setback journal to track how you respond when things go wrong</li></ul></div>
+   <ul class="q"><li>A weekly 45-minute call, one on one</li><li>A week-by-week path that opens as you go</li><li>Daily tasks: scripture, journaling, declarations</li><li>Daily Bread: a short devotional, gratitude and your daily non-negotiables</li><li>A setback journal to track how you respond when things go wrong</li></ul></div>
   </div></div>`;
 }
 
@@ -641,6 +706,7 @@ function renderAClient(c){
    <p class="dim" style="font-size:14px;margin:10px 0 0">Admin view shows every week. Changes here are for ${esc(String(c.name).split(" ")[0])} only, unless you pick Whole program. <a href="#curriculum" style="color:var(--gold)">Edit the program for everyone</a></p>
    <div class="two">${weekBox(w,c)}<div>${daysHTML(c,w,true)}${customHTML(c,w)}</div></div>
    ${calHTML(c,false)}
+   ${breadClientHTML(c)}
    <div class="side" style="margin-top:22px"><div><h2 style="margin-top:12px">Journal</h2>${renderJournal(c,true)}</div>
    <aside class="box sticky"><h3>Quiz result</h3>${scoresHTML(c)}${c.email?`<p class="dim" style="font-size:14px;overflow-wrap:anywhere">${esc(c.email)}</p>`:""}
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
@@ -650,7 +716,7 @@ function renderAClient(c){
     <div class="row"><button class="btn sm" id="saveC">Save</button><span class="ok" id="saveMsg"></span></div>
     <p style="font-size:14px;margin:18px 0 0"><a href="${INTAKE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600">Coaching agreement and intake form</a></p>
     <div id="delWrap" style="margin-top:18px"><button class="btn ghost sm" id="delC">Remove client</button></div></aside></div>`;
-  bindWeek(c,w);bindCal(c);bindCustom(c,w);
+  bindWeek(c,w);bindCal(c);bindCustom(c,w);bindBreadClient(c);
   $("#asBtn").onclick=()=>{asId=c.id;store.set("arise-as",c.id);location.hash="program"};
   $("#saveC").onclick=async()=>{const s=$("#fStart").value,n=$("#fName").value.trim();if(!isDate(s)||!n)return $("#saveMsg").textContent="Name and start date needed";
     $("#saveC").disabled=true;try{await db.collection("clients").doc(c.id).update({name:n.slice(0,80),start:s,notes:$("#fNotes").value.slice(0,5000)});$("#saveMsg").textContent="Saved"}catch(e){$("#saveMsg").textContent="Couldn't save"}$("#saveC").disabled=false};
@@ -749,6 +815,190 @@ function renderQuiz(){
     }catch(err){$("#qErr").textContent="Couldn't save the result. Try again.";b.disabled=false}};
 }
 
+/* ---------- daily bread ---------- */
+// Every client: Devotional (Mon-Sat) or Church (Sunday), plus Gratitude. Then the
+// program-wide extras (Water, Movement, anything added in Admin > Daily Bread),
+// minus any switched off for him, plus items added just for him.
+const DEVO={id:"devo",label:"Devotional",hint:"Today's scripture, then journal"},GRAT={id:"grat",label:"Gratitude",hint:"Three things you're grateful for"},CHURCH={id:"church",label:"Church",hint:"Go, then reflect on what you heard"};
+const BREAD0=[{id:"water",label:"Water",hint:"Drink at least 100 oz today"},{id:"move",label:"Movement",hint:"30 minutes: a run, a walk, a lift, anything"}];
+const SUN_Q0=["What's one thing you took away from church today?","What did today's message show you about who God is, or who you are in Him?","How will you live that out this week?"];
+const SUN_NO0="No church today. Where did you meet God anyway, and what's your plan for next Sunday?";
+let breadOv={},devos={},breadCfg={},bread={},bDay={},bDraft={},bFlash="",abW=1,abD=0;
+const isSun=k=>parse(k).getDay()===0;
+const pIdx=(c,k)=>Math.round((parse(k)-parse(c.start))/864e5);
+const bgw=ref=>"https://www.biblegateway.com/passage/?search="+encodeURIComponent(ref)+"&version=ESV";
+const sunQ=()=>{const s=breadCfg.sunday||{};return Array.isArray(s.q)&&s.q.length?s.q.map(String):SUN_Q0};
+const sunNo=()=>{const s=breadCfg.sunday||{};return s.no?String(s.no):SUN_NO0};
+function breadDefaults(){const out=[];
+  BREAD0.forEach(b=>{const o=breadOv[b.id];if(o&&o.deleted)return;out.push(o?{...b,label:has(o,"label")?String(o.label):b.label,hint:has(o,"hint")?String(o.hint):b.hint,edited:true}:b)});
+  Object.entries(breadOv).forEach(([id,o])=>{if(!BREAD0.some(b=>b.id===id)&&!o.deleted&&o.label)out.push({id,label:String(o.label),hint:String(o.hint||""),since:o.since,custom:true,at:o.at||0})});
+  return out.sort((a,b)=>(a.at||0)-(b.at||0))}
+function breadExtras(c){const B=(c&&c.bread)||{},off=Array.isArray(B.off)?B.off:[],add=Array.isArray(B.add)?B.add:[];
+  return breadDefaults().filter(b=>!off.includes(b.id)).concat(add.filter(a=>a&&a.id&&a.label).map(a=>({id:String(a.id),label:String(a.label),hint:String(a.hint||""),since:a.since,mine:true})))}
+function dayItems(c,k){return [isSun(k)?CHURCH:DEVO,GRAT,...breadExtras(c).filter(x=>!isDate(x.since)||k>=x.since)]}
+const bEntry=(c,k)=>bread[c.id+"__"+k]||{};
+const isDone=(e,it)=>it.id==="church"?e.church==="yes":!!(e.done&&e.done[it.id]);
+function devoFor(c,k){const i=pIdx(c,k);if(i<0||i>83)return null;const w=Math.floor(i/7)+1,d=i%7,o=devos["w"+w+"d"+d];
+  if(o&&(o.ref||o.body))return{ref:String(o.ref||""),passage:String(o.passage||""),body:String(o.body||""),q:Array.isArray(o.q)?o.q.map(String).filter(Boolean):[],w,d};
+  const W=WK(w),vs=W.v.map(vby).filter(Boolean),v=vs.length?vs[d%vs.length]:null;
+  return{ref:v?v.ref:"",passage:"",body:v?v.text:W.f,q:W.q.length?[W.q[d%W.q.length]]:[],w,d,fallback:true}}
+function saveBread(c,k,patch){const id=c.id+"__"+k,next={...bEntry(c,k),...patch,clientId:c.id,date:k,updatedAt:Date.now()};bread[id]=next;render();
+  return db?db.collection("bread").doc(id).set(next):Promise.resolve()}
+function toggleBread(c,k,id,on){if(!db||k>today())return;const e=bEntry(c,k);
+  const p=id==="church"?{church:on?"yes":""}:{done:{...(e.done||{}),[id]:on}};
+  saveBread(c,k,p).catch(()=>{bFlash="err";render()})}
+function lastChurch(c,k){let best=null;Object.values(bread).forEach(e=>{if(e.clientId===c.id&&e.date<k&&e.churchName&&(!best||e.date>best.date))best=e});return best?best.churchName:""}
+function breadStats(c){const t=today(),s=parse(c.start),its0=[DEVO,CHURCH,GRAT,...breadExtras(c)];
+  const cols=its0.map(it=>({...it,yes:0,of:0,cells:[]})),days=[],rows=Math.min(12,Math.max(1,Math.floor(pIdx(c,t)/7)+1));
+  for(let i=0;i<84;i++){const k=key(addDays(s,i)),fut=k>t,e=bEntry(c,k),its=dayItems(c,k);
+    cols.forEach(col=>{const ap=its.some(x=>x.id===col.id),dn=ap&&isDone(e,col);
+      if(i<rows*7)col.cells.push(!ap?"x":fut?"f":dn?"y":k===t?"t":"n");
+      if(ap&&!fut&&(k<t||dn)){col.of++;if(dn)col.yes++}});
+    if(!fut)days.push({k,all:its.every(x=>isDone(e,x))})}
+  let streak=0;for(let j=days.length-1;j>=0;j--){if(days[j].all)streak++;else if(days[j].k<t)break}
+  return{cols,perfect:days.filter(d=>d.all).length,streak}}
+
+function checklistHTML(c,k,compact){const e=bEntry(c,k),can=k<=today()&&k>=c.start;
+  return dayItems(c,k).map(it=>{const dn=isDone(e,it);
+    return `<label class="bchip ${dn?"ck":""} ${can?"":"off"}"><input type="checkbox" data-bck="${esc(it.id)}" data-k="${k}" ${dn?"checked":""} ${can?"":"disabled"} aria-label="${esc(it.label)}"><span><b>${esc(it.label)}</b>${compact||!it.hint?"":`<small>${esc(it.hint)}</small>`}</span></label>`}).join("")}
+function bindBreadChecks(c){$("#view").querySelectorAll("[data-bck]").forEach(i=>i.onchange=()=>toggleBread(c,i.dataset.k,i.dataset.bck,i.checked))}
+function breadTile(c){const t=today();
+  if(t<c.start)return `<div class="box btile"><div class="bt1"><h3>Daily Bread</h3><span class="dim" style="font-size:14px">Starts ${fmt(parse(c.start))} with your program</span></div><a class="btn ghost sm" href="#bread" style="margin-left:auto">Preview</a></div>`;
+  const e=bEntry(c,t),its=dayItems(c,t),dn=its.filter(x=>isDone(e,x)).length;
+  return `<div class="box btile"><div class="bt1"><h3>Today's Daily Bread</h3><span class="dim" style="font-size:14px">${dn} of ${its.length} done${dn===its.length?" · well done":""}</span></div>
+   <div class="bchips">${checklistHTML(c,t,true)}</div><a class="btn sm" href="#bread">Open</a></div>`}
+function trackerHTML(c,who){const S=breadStats(c);
+  return `<div class="box"><h3>Consistency</h3><p class="dim" style="font-size:15px;margin-bottom:18px">How often ${who||"you've"} done each one since ${fmt(parse(c.start))}. Each square is a day, one row per week so far.</p>
+   <div class="stat" style="margin-bottom:22px"><div><b>${S.perfect}</b><span>Full days</span></div><div><b>${S.streak}</b><span>Day streak</span></div></div>
+   <div class="bt">${S.cols.map(col=>{const p=col.of?Math.round(col.yes/col.of*100):0;
+     return `<div class="c"><span class="l">${esc(col.label)}</span><b class="p">${col.of?p+"%":"–"}</b><span class="meta">${col.yes} of ${col.of} ${col.id==="church"?"Sundays":"days"}</span><div class="dots" aria-hidden="true">${col.cells.map(x=>`<i class="${x}"></i>`).join("")}</div></div>`}).join("")}</div>
+   <div class="legend"><span><b style="background:#C9A961;border-color:#C9A961"></b>Done</span><span><b style="border-color:#B4533C"></b>Missed</span><span><b style="background:#FBF8F1"></b>Still to come</span></div></div>`}
+
+/* client: the Daily Bread page */
+function renderBread(c){
+  const t=today(),maxK=t<c.start?c.start:t;let k=bDay[c.id]||maxK;if(k<c.start)k=c.start;if(k>maxK)k=maxK;bDay[c.id]=k;
+  const e=bEntry(c,k),its=dayItems(c,k),dn=its.filter(x=>isDone(e,x)).length,can=k<=t,sun=isSun(k),D=sun?null:devoFor(c,k),i=pIdx(c,k);
+  const fv=(f,sv)=>{const d=bDraft[c.id+"__"+k+"__"+f];return d!==undefined?d:(sv??"")};
+  const flash=id=>bFlash===id?`<span class="ok">Saved</span>`:bFlash==="err"?`<span class="err" style="margin:0">Couldn't save. Try again.</span>`:"";
+  const prev=key(addDays(parse(k),-1)),next=key(addDays(parse(k),1));
+  const nav=`<div class="bnav"><button class="close" data-bday="${prev}" ${prev<c.start?"disabled":""} aria-label="Previous day">‹</button><b>${k===t?"Today · ":""}${parse(k).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}</b><button class="close" data-bday="${next}" ${next>maxK?"disabled":""} aria-label="Next day">›</button>${k!==maxK?`<button class="btn ghost sm" data-bday="${maxK}">Back to today</button>`:""}${i>=0&&i<84?`<span class="dim" style="font-size:14px;margin-left:auto">Week ${Math.floor(i/7)+1} · Day ${i+1} of 84</span>`:""}</div>`;
+  const devoCard=D?`<form class="box" id="bDevo"><div class="bh"><h3>Devotional</h3>${isDone(e,DEVO)?`<span class="tag">Done</span>`:""}</div>
+     ${D.ref?`<p class="big">${esc(D.ref)}</p><p><a class="lnk" href="${bgw(D.ref)}" target="_blank" rel="noopener">Read ${esc(D.ref)}</a></p>`:""}
+     ${D.passage?`<div class="verse"><p class="pre" style="font-size:16px">${esc(D.passage)}</p></div>`:""}
+     ${D.body?`<p class="pre">${esc(D.body)}</p>`:""}
+     ${D.q.length?`<h3 style="margin-top:22px">Journal</h3>${D.q.map((q,j)=>`<label class="bq"><span>${esc(q)}</span><textarea class="bf" data-bf="a${j}">${esc(fv("a"+j,(e.ans||[])[j]))}</textarea></label>`).join("")}`:""}
+     <div class="row"><button class="btn sm" ${can?"":"disabled"}>Save and mark done</button>${flash("devo")}</div></form>`
+   :sun?`<form class="box" id="bChurch"><div class="bh"><h3>Sunday · Church</h3>${e.church==="yes"?`<span class="tag">Done</span>`:""}</div><p class="jq">Did you go to church today?</p>
+     <div class="yn" role="group" aria-label="Did you go to church?"><button type="button" data-yn="yes" class="${e.church==="yes"?"on":""}" ${can?"":"disabled"}>Yes</button><button type="button" data-yn="no" class="${e.church==="no"?"on":""}" ${can?"":"disabled"}>No</button></div>
+     ${e.church==="yes"?`<label class="bq"><span>Where did you go?</span><input class="bf" data-bf="cn" value="${esc(fv("cn",e.churchName||lastChurch(c,k)))}"></label>${sunQ().map((q,j)=>`<label class="bq"><span>${esc(q)}</span><textarea class="bf" data-bf="c${j}">${esc(fv("c"+j,(e.churchAns||[])[j]))}</textarea></label>`).join("")}`
+      :e.church==="no"?`<label class="bq"><span>${esc(sunNo())}</span><textarea class="bf" data-bf="cno">${esc(fv("cno",e.churchNo))}</textarea></label>`:""}
+     ${e.church?`<div class="row"><button class="btn sm">Save</button>${flash("church")}</div>`:""}</form>`
+   :`<div class="box"><h3>Devotional</h3><p class="dim" style="margin:0">No devotional is scheduled for this day. Read a chapter you're in and journal on it.</p></div>`;
+  const gratCard=`<form class="box" id="bGrat"><div class="bh"><h3>Gratitude</h3>${isDone(e,GRAT)?`<span class="tag">Done</span>`:""}</div><p class="jq">Three things you're grateful for today</p>
+     ${[0,1,2].map(j=>`<input class="bf" data-bf="g${j}" aria-label="Grateful for, ${j+1}" placeholder="${j+1}." value="${esc(fv("g"+j,(e.grat||[])[j]))}" style="margin-bottom:8px">`).join("")}
+     <div class="row" style="margin-top:6px"><button class="btn sm" ${can?"":"disabled"}>Save and mark done</button>${flash("grat")}</div></form>`;
+  $("#view").innerHTML=`<div class="head"><div><p class="k">Daily Bread</p><h1>Your non-negotiables</h1><p class="dim" style="margin:0;max-width:640px">A few small things, every day. Do them first thing in the morning or before bed. Check each one off and watch your consistency build.</p></div></div>
+   ${t<c.start?`<div class="box deep" style="margin-bottom:22px"><p style="margin:0">Your Daily Bread starts ${fmt(parse(c.start))}, the first day of your program. Here's a look at day one.</p></div>`:""}
+   ${nav}
+   <div class="side"><div class="bstack">
+     <div class="box"><div class="bh"><h3>${k===t?"Today's":"This day's"} checklist</h3><span class="prog">${dn} of ${its.length}<span class="bar" style="display:block;width:90px"><i style="width:${Math.round(dn/its.length*100)}%"></i></span></span></div><div class="blist">${checklistHTML(c,k,false)}</div></div>
+     ${devoCard}${gratCard}</div>
+    <div>${trackerHTML(c)}</div></div>`;
+  bindBread(c,k);
+}
+function bindBread(c,k){const V=$("#view"),dk=c.id+"__"+k+"__";
+  bindBreadChecks(c);
+  V.querySelectorAll("[data-bday]").forEach(b=>b.onclick=()=>{bDay[c.id]=b.dataset.bday;bFlash="";render()});
+  V.querySelectorAll("[data-bf]").forEach(el=>el.oninput=()=>{bDraft[dk+el.dataset.bf]=el.value});
+  const val=f=>{const el=V.querySelector(`[data-bf="${f}"]`);return el?el.value.trim():""};
+  const clear=pre=>Object.keys(bDraft).forEach(x=>{if(x.startsWith(dk+pre))delete bDraft[x]});
+  const go=(id,patch,pre)=>{if(!db)return;bFlash=id;pre.forEach(clear);
+    saveBread(c,k,patch).catch(()=>{bFlash="err";render()});setTimeout(()=>{if(bFlash===id)bFlash=""},3000)};
+  const done=(id,on)=>({...(bEntry(c,k).done||{}),[id]:on});
+  const fD=$("#bDevo");if(fD)fD.onsubmit=ev=>{ev.preventDefault();const n=fD.querySelectorAll("textarea").length;
+    go("devo",{ans:[...Array(n)].map((_,j)=>val("a"+j).slice(0,4000)),done:done("devo",true)},["a"])};
+  const fG=$("#bGrat");if(fG)fG.onsubmit=ev=>{ev.preventDefault();const g=[0,1,2].map(j=>val("g"+j).slice(0,300));
+    go("grat",{grat:g,done:done("grat",g.some(Boolean)||!!(bEntry(c,k).done||{}).grat)},["g"])};
+  const fC=$("#bChurch");if(fC){
+    fC.querySelectorAll("[data-yn]").forEach(b=>b.onclick=()=>{if(!db||k>today())return;saveBread(c,k,{church:b.dataset.yn}).catch(()=>{bFlash="err";render()})});
+    fC.onsubmit=ev=>{ev.preventDefault();const e=bEntry(c,k);
+      if(e.church==="yes")go("church",{churchName:val("cn").slice(0,120),churchAns:sunQ().map((_,j)=>val("c"+j).slice(0,4000))},["cn","c"]);
+      else go("church",{churchNo:val("cno").slice(0,4000)},["cno"])}}
+}
+
+/* admin: Daily Bread for one client */
+function breadClientHTML(c){const first=esc(String(c.name).split(" ")[0]),B=c.bread||{},off=Array.isArray(B.off)?B.off:[],add=Array.isArray(B.add)?B.add:[];
+  const recent=Object.values(bread).filter(e=>e.clientId===c.id&&((e.grat||[]).some(Boolean)||(e.ans||[]).some(Boolean)||e.church)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7);
+  const ent=e=>{const D=isSun(e.date)?null:devoFor(c,e.date),parts=[];
+    if((e.grat||[]).some(Boolean))parts.push(`<dt>Grateful for</dt><dd><ul>${e.grat.filter(Boolean).map(g=>`<li>${esc(g)}</li>`).join("")}</ul></dd>`);
+    if(D&&(e.ans||[]).some(Boolean))parts.push(`<dt>Devotional${D.ref?" · "+esc(D.ref):""}</dt><dd>${e.ans.map((a,j)=>a?`<p style="margin:0 0 6px"><span class="meta">${esc(D.q[j]||"")}</span><br>${esc(a)}</p>`:"").join("")}</dd>`);
+    if(e.church)parts.push(`<dt>Church</dt><dd>${e.church==="yes"?"Went"+(e.churchName?" to "+esc(e.churchName):""):"Didn't go"}${(e.churchAns||[]).map((a,j)=>a?`<p style="margin:6px 0 0"><span class="meta">${esc(sunQ()[j]||"")}</span><br>${esc(a)}</p>`:"").join("")}${e.churchNo?`<p style="margin:6px 0 0">${esc(e.churchNo)}</p>`:""}</dd>`);
+    return `<div class="bent entry"><span class="meta">${parse(e.date).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}</span><dl>${parts.join("")}</dl></div>`};
+  return `<h2 style="margin-top:34px">Daily Bread</h2><div class="side">
+   <div class="bstack">${trackerHTML(c,"he's")}<div class="box"><h3>His recent entries</h3>${recent.length?recent.map(ent).join(""):`<p class="dim" style="margin:0">Nothing written yet.</p>`}</div></div>
+   <div class="box"><h3>${first}'s items</h3><p class="dim" style="font-size:15px">Devotional (or church on Sundays) and gratitude are always on. Switch the rest on or off for him, or add his own.</p>
+    <div class="bitem"><div><b>Devotional · Church on Sundays</b></div><span class="tag o">Always</span></div>
+    <div class="bitem"><div><b>Gratitude</b></div><span class="tag o">Always</span></div>
+    ${breadDefaults().map(b=>{const o=off.includes(b.id);return `<div class="bitem ${o?"off":""}"><div><b>${esc(b.label)}</b><br><span class="meta">${esc(b.hint)} · everyone</span></div><div class="acts"><button class="btn ghost sm" data-boff="${esc(b.id)}">${o?"Turn on for him":"Turn off for him"}</button></div></div>`}).join("")}
+    ${add.map(a=>`<div class="bitem"><div><b>${esc(a.label)}</b><br><span class="meta">${esc(a.hint||"")}${a.hint?" · ":""}just ${first}</span></div><div class="acts"><button class="btn ghost sm" data-bdel="${esc(a.id)}">Remove</button></div></div>`).join("")}
+    <form id="bAddC" style="margin-top:14px;padding-top:14px;border-top:3px solid var(--gold)"><label class="f">New item for ${first}<input id="bAL" placeholder="e.g. Run" maxlength="40"></label><label class="f">Detail (optional)<input id="bAH" placeholder="e.g. 3 miles, any pace" maxlength="120"></label><button class="btn sm">Add for ${first}</button></form></div></div>`}
+function bindBreadClient(c){const V=$("#view"),B=c.bread||{},upd=b=>db&&db.collection("clients").doc(c.id).update({bread:b}).catch(()=>{});
+  const off=Array.isArray(B.off)?B.off.slice():[],add=Array.isArray(B.add)?B.add.slice():[];
+  V.querySelectorAll("[data-boff]").forEach(b=>b.onclick=()=>{const id=b.dataset.boff,i=off.indexOf(id);if(i>=0)off.splice(i,1);else off.push(id);upd({off,add})});
+  V.querySelectorAll("[data-bdel]").forEach(b=>b.onclick=()=>upd({off,add:add.filter(a=>a.id!==b.dataset.bdel)}));
+  const f=$("#bAddC");if(f)f.onsubmit=e=>{e.preventDefault();const l=$("#bAL").value.trim();if(!l)return;
+    upd({off,add:add.concat({id:"m"+Date.now().toString(36),label:l.slice(0,40),hint:$("#bAH").value.trim().slice(0,120),since:today()})})}}
+
+/* admin: Daily Bread for everyone */
+function renderBreadAdmin(){
+  const w=abW,d=abD,o=devos["w"+w+"d"+d]||{},has1=(ww,dd)=>{const x=devos["w"+ww+"d"+dd];return !!(x&&(x.ref||x.body))};
+  const W=WK(w),vs=W.v.map(vby).filter(Boolean),fb=vs.length?vs[d%vs.length]:null,S=breadCfg.sunday||{};
+  $("#view").innerHTML=`<div class="head"><div><p class="k">Admin · Daily Bread</p><h1>Daily Bread</h1><p class="dim" style="margin:0;max-width:680px">What every client does each day. To change one man's items, open him under Clients.</p></div></div>
+   <div class="two" style="margin-top:0">
+    <div class="box"><h3>Items for everyone</h3>
+     <div class="bitem"><div><b>Devotional</b><br><span class="meta">Mon–Sat, written below</span></div><span class="tag o">Always</span></div>
+     <div class="bitem"><div><b>Church</b><br><span class="meta">Sundays, with the questions on the right</span></div><span class="tag o">Always</span></div>
+     <div class="bitem"><div><b>Gratitude</b><br><span class="meta">Three things, every day</span></div><span class="tag o">Always</span></div>
+     <div id="bDef">${breadDefaults().map(b=>`<div class="bitem" data-bid="${esc(b.id)}"><div class="in"><input data-f="label" value="${esc(b.label)}" aria-label="Item" maxlength="40"><input data-f="hint" value="${esc(b.hint)}" aria-label="Detail" maxlength="120"></div><div class="acts"><button class="btn sm" data-bact="save">Save</button><button class="btn ghost sm" data-bact="del">Remove</button>${b.edited?`<button class="btn ghost sm" data-bact="orig">Original</button>`:""}</div></div>`).join("")}</div>
+     <form id="bDefAdd" style="margin-top:14px;padding-top:14px;border-top:3px solid var(--gold)"><label class="f">New item for everyone<input id="bDL" placeholder="e.g. Prayer" maxlength="40"></label><label class="f">Detail (optional)<input id="bDH" placeholder="e.g. 5 minutes before your day starts" maxlength="120"></label><button class="btn sm">Add for everyone</button></form>
+     ${Object.values(breadOv).some(x=>x.deleted)?`<p style="margin:14px 0 0"><button class="btn ghost sm" id="bRestore">Bring back removed built-ins</button></p>`:""}</div>
+    <form class="box" id="bSun"><h3>Sunday questions</h3><p class="dim" style="font-size:15px">Sundays swap the devotional for church. He answers yes or no first.</p>
+     <label class="f">If he went: questions, one per line<textarea id="bSQ" style="min-height:130px">${esc(sunQ().join("\n"))}</textarea></label>
+     <label class="f">If he didn't go<textarea id="bSN" style="min-height:80px">${esc(sunNo())}</textarea></label>
+     <div class="row"><button class="btn sm">Save Sunday questions</button>${S.q||S.no?`<button type="button" class="btn ghost sm" id="bSR">Original</button>`:""}<span class="ok" id="bSMsg"></span></div></form>
+   </div>
+   <form class="box" id="bDevoF" style="margin-top:22px"><div class="head" style="margin-bottom:14px"><div><h3 style="margin:0 0 6px">Devotionals</h3><p class="dim" style="margin:0;font-size:15px">One per program day, Monday to Saturday. A gold underline means it's written. Days you haven't written fall back to that week's scripture and a reflection question.</p></div></div>
+    <div class="wchips" role="group" aria-label="Week" style="margin-bottom:12px">${WEEKS.map((_,i)=>{const n=[0,1,2,3,4,5].filter(dd=>has1(i+1,dd)).length;return `<button type="button" data-abw="${i+1}" class="${i+1===w?"on":""} ${n?"ed2":""}" aria-label="Week ${i+1}, ${n} of 6 written">${i+1}</button>`}).join("")}</div>
+    <div class="dchips" role="group" aria-label="Day">${DAYN.slice(0,6).map((n,i)=>`<button type="button" data-abd="${i}" class="${i===d?"on":""} ${has1(w,i)?"has":""}">${n}</button>`).join("")}</div>
+    <p class="k">Week ${w} · ${DAYN[d]} · ${stageOf(w).k} ${stageOf(w).name}${has1(w,d)?"":" · not written yet"}</p>
+    ${has1(w,d)?"":`<p class="dim" style="font-size:15px">Until you write this one, he sees ${fb?esc(fb.ref)+" with its note from the verse library":"the week's focus"}${W.q.length?" and the question “"+esc(W.q[d%W.q.length])+"”":""}.</p>`}
+    <div class="two" style="margin-top:6px">
+     <div><label class="f">Scripture, a verse or a whole chapter<input id="bdR" value="${esc(o.ref||"")}" placeholder="e.g. Psalm 23 or John 15:1–11" maxlength="80"></label>
+      <label class="f">Passage text (optional, shown in full)<textarea id="bdP" placeholder="Paste the verse here, or leave blank and he reads it from the link">${esc(o.passage||"")}</textarea></label></div>
+     <div><label class="f">Devotional<textarea id="bdB" style="min-height:170px" placeholder="A short word on the passage">${esc(o.body||"")}</textarea></label>
+      <label class="f">Journal questions, one per line<textarea id="bdQ" style="min-height:90px">${esc((Array.isArray(o.q)?o.q:[]).join("\n"))}</textarea></label></div></div>
+    <div class="row"><button class="btn sm">Save ${DAYN[d]}, week ${w}</button>${has1(w,d)?`<button type="button" class="btn ghost sm" id="bdClr">Clear</button>`:""}<span class="ok" id="bdMsg"></span></div></form>`;
+  const V=$("#view"),blur=()=>document.activeElement&&document.activeElement.blur();
+  V.querySelectorAll("[data-abw]").forEach(b=>b.onclick=()=>{abW=+b.dataset.abw;render()});
+  V.querySelectorAll("[data-abd]").forEach(b=>b.onclick=()=>{abD=+b.dataset.abd;render()});
+  V.querySelectorAll("#bDef .bitem").forEach(el=>el.querySelectorAll("[data-bact]").forEach(b=>b.onclick=async e=>{e.preventDefault();if(!db)return;
+    const id=el.dataset.bid,act=b.dataset.bact,ref=db.collection("breadItems").doc(id),built=BREAD0.some(x=>x.id===id),g=f=>el.querySelector(`[data-f="${f}"]`).value.trim();
+    try{if(act==="save"){if(!g("label"))return;await ref.set({...(breadOv[id]||{}),label:g("label").slice(0,40),hint:g("hint").slice(0,120)})}
+      else if(act==="del"){if(built)await ref.set({deleted:true});else await ref.delete()}
+      else await ref.delete();blur()}catch(x){}}));
+  $("#bDefAdd").onsubmit=async e=>{e.preventDefault();const l=$("#bDL").value.trim();if(!l||!db)return;
+    try{await db.collection("breadItems").doc("i"+Date.now().toString(36)).set({label:l.slice(0,40),hint:$("#bDH").value.trim().slice(0,120),since:today(),at:Date.now()});blur()}catch(x){}};
+  const rs=$("#bRestore");if(rs)rs.onclick=()=>Object.entries(breadOv).forEach(([id,x])=>{if(x.deleted)db.collection("breadItems").doc(id).delete().catch(()=>{})});
+  $("#bSun").onsubmit=async e=>{e.preventDefault();if(!db)return;const q=$("#bSQ").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,8).map(x=>x.slice(0,300));
+    try{await db.collection("breadCfg").doc("sunday").set({q,no:$("#bSN").value.trim().slice(0,400),updatedAt:Date.now()});blur();$("#bSMsg").textContent="Saved"}catch(x){$("#bSMsg").textContent="Couldn't save"}};
+  const sr=$("#bSR");if(sr)sr.onclick=()=>db&&db.collection("breadCfg").doc("sunday").delete().catch(()=>{});
+  $("#bDevoF").onsubmit=async e=>{e.preventDefault();if(!db)return;const r=$("#bdR").value.trim(),b=$("#bdB").value.trim();
+    if(!r&&!b)return $("#bdMsg").textContent="Add a scripture or a devotional first.";
+    const q=$("#bdQ").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>x.slice(0,300));
+    try{await db.collection("devos").doc("w"+w+"d"+d).set({ref:r.slice(0,80),passage:$("#bdP").value.trim().slice(0,6000),body:b.slice(0,8000),q,updatedAt:Date.now()});blur();$("#bdMsg").textContent="Saved"}catch(x){$("#bdMsg").textContent="Couldn't save"}};
+  const cl=$("#bdClr");if(cl)cl.onclick=()=>db&&db.collection("devos").doc("w"+w+"d"+d).delete().catch(()=>{});
+}
+
 /* ---------- data ---------- */
 let pending=false;
 function soft(){const r=route();if(r.v==="quiz"||r.v==="about"){chrome(r);return}
@@ -759,11 +1009,12 @@ function toggleCheck(cid,date,tid,on){if(!db)return;const id=cid+"__"+date+"__"+
   if(on){checks[id]=true;ref.set({clientId:cid,date,taskId:tid,at:Date.now()}).catch(()=>{delete checks[id];render()})}
   else{delete checks[id];ref.delete().catch(()=>{checks[id]=true;render()})}
   render()}
-function watch(cid){if(!db||subFor===cid)return;unsubs.forEach(u=>{try{u()}catch(e){}});subFor=cid;checks={};clientTasks=[];dayNotes={};journal=journal.filter(j=>j.clientId!==cid);
+function watch(cid){if(!db||subFor===cid)return;unsubs.forEach(u=>{try{u()}catch(e){}});subFor=cid;checks={};clientTasks=[];dayNotes={};bread={};journal=journal.filter(j=>j.clientId!==cid);
   unsubs=[db.collection("checks").where("clientId","==",cid).onSnapshot(s=>{checks={};s.docs.forEach(d=>checks[d.id]=true);soft()},()=>{}),
           db.collection("journal").where("clientId","==",cid).onSnapshot(s=>{journal=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{}),
           db.collection("dayNotes").where("clientId","==",cid).onSnapshot(s=>{dayNotes={};s.docs.forEach(d=>dayNotes[d.id]=d.data());soft()},()=>{}),
-          db.collection("clientTasks").where("clientId","==",cid).onSnapshot(s=>{clientTasks=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.week&&typeof x.day==="number"&&x.text);soft()},()=>{})]}
+          db.collection("clientTasks").where("clientId","==",cid).onSnapshot(s=>{clientTasks=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.week&&typeof x.day==="number"&&x.text);soft()},()=>{}),
+          db.collection("bread").where("clientId","==",cid).onSnapshot(s=>{bread={};s.docs.forEach(d=>bread[d.id]=d.data());soft()},()=>{})]}
 
 $("#modeSw").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;location.hash=b.dataset.m==="admin"?"admin":"program"});
 $("#asSel").addEventListener("change",e=>{asId=e.target.value;store.set("arise-as",asId);render()});
@@ -786,6 +1037,9 @@ async function start(){
   db.collection("weeks").onSnapshot(s=>{weekOv={};s.docs.forEach(d=>weekOv[d.id]=d.data());soft()},()=>{});
   db.collection("verses").onSnapshot(s=>{verseOv={};s.docs.forEach(d=>verseOv[d.id]=d.data());soft()},()=>{});
   db.collection("taskEdits").onSnapshot(s=>{taskEdits={};s.docs.forEach(d=>taskEdits[d.id]=d.data());soft()},()=>{});
+  db.collection("breadItems").onSnapshot(s=>{breadOv={};s.docs.forEach(d=>breadOv[d.id]=d.data());soft()},()=>{});
+  db.collection("devos").onSnapshot(s=>{devos={};s.docs.forEach(d=>devos[d.id]=d.data());soft()},()=>{});
+  db.collection("breadCfg").onSnapshot(s=>{breadCfg={};s.docs.forEach(d=>breadCfg[d.id]=d.data());soft()},()=>{});
   db.collection("tasks").onSnapshot(s=>{customTasks=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.week&&typeof x.day==="number"&&x.text);soft()},()=>{});
 }
 async function boot(){

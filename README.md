@@ -1,6 +1,6 @@
 # Live Steadfast · ARISE Client Portal
 
-The 12-week ARISE coaching portal: client view (program, calendar, journal, resources, about) and admin view (clients, program editor, identity quiz).
+The 12-week ARISE coaching portal: client view (program, Daily Bread, calendar, journal, resources, about) and admin view (clients, program editor, Daily Bread editor, identity quiz).
 
 - **Code** lives on GitHub (this repo).
 - **Hosting** is Vercel. Every push to `main` redeploys the site.
@@ -41,11 +41,19 @@ Push this folder to a repository, e.g. `arise-portal`.
 - Only emails listed in the `admins` table can read or change data. Everyone else sees "Your program isn't open yet".
 - Client logins (each man seeing only his own program) are the next step. See the roadmap.
 
+## Daily Bread
+
+Daily non-negotiables for each client, with a habit tracker.
+
+- **Every client:** a devotional (Mon–Sat) or church questions (Sunday), plus gratitude.
+- **Admin → Daily Bread:** items for everyone (Water and Movement to start), the Sunday questions, and a devotional for each program day (week 1–12, Mon–Sat). Days without one fall back to that week's scripture and a reflection question.
+- **Admin → a client:** switch the shared items on or off for him, add items just for him, see his consistency and recent entries.
+- Stored in the same `docs` table under the collections `bread` (his daily entries), `devos`, `breadItems` and `breadCfg`. No database change needed.
+
 ## Roadmap
 
 1. **Login for clients:** Google or Facebook sign-in through Supabase Auth, with each client linked to his own record and his own read and write rules.
-2. **Daily Bread:** a daily devotional or prompt section.
-3. **Mobile:** a full, simple phone layout.
+2. **Mobile:** a full, simple phone layout.
 
 Other follow-ups:
 - The Biblical Declarations worksheet and the intake form still link to claude.ai pages. Move them into the portal or another public link.
