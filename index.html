@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARISE Client Portal</title>
+<meta name="description" content="Live Steadfast: the ARISE 12-week coaching portal.">
+<meta name="theme-color" content="#14261A">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="db.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a members' area for a men's coaching program, steady and serious, matching the Steadfast identity quiz
+   IDEA   a training block on the wall: 12 weeks laid out, the next one revealed, the rest covered
+   PICTURE the 12-week track: five stage bands, one tile per week, a gold "this week", locked weeks hatched
+   COLOUR/TYPE fixed brand palette (deep forest, cream, gold) in both themes; Archivo 800 caps + Inter
+   LAYOUT sticky nav, then a title row, the track full width, week detail beside the day list; phone stacks */
+:root{color-scheme:dark;--deep:#14261A;--forest:#1E4526;--mid:#2C5F35;--light:#3F7A4A;--cream:#F2EBDD;--dim:#CFC5AE;--gold:#C9A961;--line:rgba(242,235,221,.16);--hatch:rgba(242,235,221,.06);--disp:'Archivo','Inter',sans-serif;--sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--deep);color:var(--cream);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.navbar{position:sticky;top:0;z-index:5;background:rgba(20,38,26,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:14px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--deep);z-index:6}
+.navbar .wrap{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap}
+.mark{font:800 19px var(--disp);text-transform:uppercase;letter-spacing:-.01em;text-decoration:none;color:var(--cream)}
+.mark span{color:var(--gold)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.tabs a{font:700 13px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--dim);text-decoration:none;padding:10px 12px;border-bottom:2px solid transparent}
+.tabs a:hover{color:var(--cream)}
+.tabs a.on{color:var(--cream);border-color:var(--gold)}
+.mode{display:inline-flex;border:1.5px solid var(--line);border-radius:2px}
+.mode button{border:0;background:none;padding:8px 14px;font:700 12.5px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--dim);min-height:40px}
+.mode button.on{background:var(--cream);color:var(--deep)}
+@media(max-width:720px){.tabs{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;margin:0 -4px}.tabs a{flex:none}.mode{margin-left:auto}}
+.as{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;font-size:14px;color:var(--dim);border-bottom:1px solid var(--line)}
+.as select{background:var(--forest);border:1.5px solid var(--line);border-radius:2px;padding:8px 10px;font-size:16px;color:var(--cream)}
+</style>
+<nav class="navbar pad"><div class="wrap">
+  <a class="mark" href="#program">Live <span>Steadfast</span></a>
+  <div class="tabs" id="tabs"></div>
+  <div class="mode" id="modeSw" role="group" aria-label="View"><button data-m="client">Client</button><button data-m="admin">Admin</button></div>
+  <button class="btn ghost sm" id="signOut" hidden>Sign out</button>
+</div></nav>
+<div class="pad" id="asBar" hidden><div class="wrap as"><label for="asSel">Previewing the client view as</label><select id="asSel"></select></div></div>
+
+<style>
+main{padding-block:34px 90px}
+.k{font:800 13px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+h1,h2{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:1.06;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:clamp(22px,3vw,28px)}
+h3{font:800 14px var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin:0 0 12px}
+p{margin:0 0 12px}
+.dim{color:var(--dim)}
+.box,.vc,.wk,.opt{--cream:#14261A;--dim:#5E5B50;--line:rgba(20,38,26,.16);--gold:#8C6A1F;--deep:#E6DDC9;--forest:#F2EBDD;--mid:#E3D8BF;--light:#C9A961;--hatch:rgba(20,38,26,.07);color-scheme:light;color:var(--cream)}
+.box .err{color:#A63D26}
+.box{background:var(--forest);border:1px solid var(--line);border-radius:4px;padding:24px}
+.box.deep{background:var(--deep);border-color:var(--gold)}
+.btn{display:inline-block;font:700 14px var(--disp);text-transform:uppercase;letter-spacing:.03em;padding:14px 26px;border-radius:2px;border:1.5px solid transparent;background:var(--cream);color:var(--deep);text-decoration:none;min-height:44px}
+.btn:hover{background:#fff}
+.btn.ghost{background:transparent;color:var(--cream);border-color:color-mix(in srgb,var(--cream) 55%,transparent)}
+.btn.ghost:hover{border-color:var(--cream)}
+.btn.sm{padding:9px 16px;font-size:12.5px;min-height:40px}
+.btn:disabled{opacity:.4;cursor:default}
+.tag{display:inline-block;font:700 12px var(--disp);text-transform:uppercase;letter-spacing:.04em;padding:5px 10px;border-radius:2px;background:var(--gold);color:var(--deep);white-space:nowrap}
+.tag.o{background:none;color:var(--gold);border:1px solid rgba(201,169,97,.5)}
+.row{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.state{padding:60px 20px;text-align:center;color:var(--dim)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.err{color:#f0a48f;font-size:14px;min-height:20px;margin-top:6px}
+.ok{color:var(--gold);font-size:14px}
+label.f{display:block;font:700 12.5px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin-bottom:14px}
+label.f input,label.f textarea,label.f select{display:block;width:100%;margin-top:6px;padding:13px 14px;font:16px var(--sans);text-transform:none;letter-spacing:0;background:var(--deep);border:1.5px solid var(--line);border-radius:2px;color:var(--cream)}
+label.f textarea{min-height:110px;resize:vertical;line-height:1.55}
+label.f input:focus,label.f textarea:focus,.as select:focus{outline:none;border-color:var(--gold)}
+input[type=date]{color-scheme:dark}
+.box input[type=date]{color-scheme:light}
+</style>
+<main class="pad"><div class="wrap" id="view"><div class="state">Loading…</div></div></main>
+
+<style>
+.track{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.stg{grid-row:1;font:800 12.5px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--cream);padding:0 2px 6px;border-bottom:3px solid var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg b{color:var(--gold)}
+.wk{grid-row:2;background:var(--forest);border:1.5px solid var(--line);border-radius:3px;padding:12px 9px 10px;min-height:104px;text-align:left;display:flex;flex-direction:column;gap:4px;position:relative;color:var(--cream)}
+.wk:hover:not(:disabled){border-color:var(--gold)}
+.wk .n{font:800 26px var(--disp);line-height:1}
+.wk .t{font-size:12.5px;line-height:1.3;color:var(--dim)}
+.wk .d{font-size:12px;color:var(--dim);margin-top:auto}
+.wk.done{background:var(--mid)}
+.wk.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.wk.now::after{content:"This week";position:absolute;top:-10px;left:8px;background:var(--gold);color:var(--deep);font:800 10.5px var(--disp);text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:2px;white-space:nowrap}
+.wk.locked{background:repeating-linear-gradient(135deg,rgba(20,38,26,.09) 0 7px,transparent 7px 14px),#CFC5AE;border-color:#CFC5AE;color:#4F4C42;cursor:default}
+.wk.locked .n{color:rgba(20,38,26,.35)}
+.wk.locked .t,.wk.locked .d{color:#4F4C42}
+.wk.sel{background:#14261A;color:#F2EBDD;border-color:#14261A}
+.wk.sel .t,.wk.sel .d{color:#CFC5AE}
+@media(max-width:780px){.track{grid-template-columns:repeat(4,minmax(0,1fr))}.stg{display:none}.wk{grid-row:auto;min-height:90px}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:28px;align-items:start}
+.side{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+@media(max-width:920px){.two,.side{grid-template-columns:minmax(0,1fr)}}
+.verse{border-left:3px solid var(--gold);padding:2px 0 2px 14px;margin:14px 0}
+.verse b{font:800 15px var(--disp);text-transform:uppercase;letter-spacing:.02em}
+.verse p{margin:4px 0 0;color:var(--dim);font-size:15px}
+.shift{font-size:17px;font-style:italic;color:var(--cream);margin:0 0 16px}
+ul.q{margin:0;padding-left:20px;color:var(--dim)}
+ul.q li{margin:6px 0}
+.day{border-top:1px solid var(--line);padding:14px 0}
+.day:first-of-type{border-top:0;padding-top:4px}
+.day.today .dh b{color:var(--gold)}
+.dh{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.dh b{font:800 14px var(--disp);text-transform:uppercase;letter-spacing:.04em}
+.dh span{white-space:nowrap;color:var(--dim);font-size:14px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.task input{appearance:none;width:22px;height:22px;flex:none;margin:1px 0 0;border:1.5px solid var(--dim);border-radius:2px;display:grid;place-content:center;cursor:pointer}
+.task input:checked{background:#C9A961;border-color:#C9A961}
+.task input:checked::after{content:"";width:11px;height:6px;border:2.5px solid #14261A;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.task input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.task.ck span{color:var(--dim);text-decoration:line-through}
+.task a{color:var(--gold);font-weight:600}
+.task .x{margin-left:auto;border:0;background:none;color:var(--dim);font-size:13px;text-decoration:underline;padding:0 0 0 8px}
+.none{font-size:14px;color:var(--dim);font-style:italic;padding:4px 0}
+.add{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.add select{padding:9px 10px;background:var(--deep);border:1.5px solid var(--line);border-radius:2px;font-size:16px;color:var(--cream)}
+.add input{flex:1;padding:9px 12px;background:var(--deep);border:1.5px solid var(--line);border-radius:2px;font-size:16px;color:var(--cream)}
+.add input:focus{outline:none;border-color:var(--gold)}
+.prog{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--dim);white-space:nowrap}
+.prog .bar{flex:1;min-width:80px}
+.bar{height:8px;background:var(--deep);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--light),var(--gold))}
+.cal{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:5px}
+.cal .ch{font:800 12px var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--dim);text-align:center;padding-bottom:4px}
+.cal .rl{font:800 13px var(--disp);color:var(--cream);display:flex;flex-direction:column;justify-content:center;line-height:1.1}
+.cal .rl small{font:700 11px var(--disp);color:var(--gold);letter-spacing:.04em}
+.cd{position:relative;height:50px;border:1.5px solid var(--line);border-radius:3px;background:#FBF8F1;color:var(--cream);padding:5px 7px;text-align:left;font:600 13px var(--sans);overflow:hidden}
+.cd span{position:relative;z-index:1;white-space:nowrap}
+.cd i{position:absolute;left:0;right:0;bottom:0;background:rgba(201,169,97,.35)}
+.cd.full{background:#C9A961;border-color:#C9A961;color:#14261A}
+.cd.full i{display:none}
+.cd.full::after{content:"";position:absolute;right:8px;bottom:10px;width:10px;height:5px;border:2.5px solid #14261A;border-top:0;border-right:0;transform:rotate(-45deg)}
+.cd.empty{border-style:dashed;color:var(--dim)}
+.cd.fut{color:var(--dim)}
+.cd.lk{background:repeating-linear-gradient(135deg,var(--hatch) 0 7px,transparent 7px 14px);color:rgba(20,38,26,.3);cursor:default}
+.cd.td{outline:2px solid var(--cream);outline-offset:1px}
+.cd.missed{border-color:#B4533C}
+.cd:hover:not(:disabled){border-color:var(--gold)}
+.cal .cur .rl{color:var(--gold)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--dim);margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend b{width:14px;height:14px;border-radius:2px;border:1.5px solid var(--line);display:inline-block}
+@media(max-width:600px){.cal{grid-template-columns:34px repeat(7,minmax(0,1fr));gap:3px}.cd{height:40px;padding:3px 4px;font-size:12px}.cal .rl small{display:none}.cd.full::after{right:4px;bottom:7px;width:8px;height:4px}}
+.task.hid{opacity:.55;cursor:default}
+.task.hid span{text-decoration:line-through}
+.ed{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.ed:first-child{border-top:0}
+.ed select,.ed input,.ed textarea{width:100%;padding:9px 10px;background:var(--deep);border:1.5px solid var(--line);border-radius:2px;font-size:16px;color:var(--cream)}
+.ed .acts{display:flex;gap:6px;flex-wrap:wrap;grid-column:2}
+.ed.off{opacity:.55}
+.vrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) 80px minmax(0,2.4fr) auto;gap:8px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.vrow input,.vrow textarea,.vrow select{width:100%;padding:9px 10px;background:var(--deep);border:1.5px solid var(--line);border-radius:2px;font-size:16px;color:var(--cream)}
+.vrow textarea{min-height:64px;resize:vertical}
+.vrow .acts{display:flex;flex-direction:column;gap:6px}
+.vpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:4px 14px;max-height:260px;overflow:auto;padding:4px 0}
+.vpick label{display:flex;gap:8px;align-items:flex-start;font-size:15px;cursor:pointer}
+.vpick input{margin-top:5px;accent-color:#8C6A1F}
+.wchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.wchips button{min-width:48px;min-height:44px;background:#F2EBDD;color:#14261A;border:1.5px solid #F2EBDD;border-radius:3px;font:800 16px var(--disp)}
+.wchips button.on{background:var(--gold);border-color:var(--gold)}
+.wchips button.ed2{box-shadow:inset 0 -3px 0 #8C6A1F}
+@media(max-width:760px){.vrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vrow textarea{grid-column:1/-1}.vrow .acts{grid-column:1/-1;flex-direction:row}.ed{grid-template-columns:minmax(0,1fr)}.ed .acts{grid-column:1}}
+.dtog{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;background:none;border:0;padding:0;color:inherit;text-align:left;min-height:44px}
+.dtog h3{margin:0;display:flex;align-items:center;gap:10px}
+.dtog .chev{width:10px;height:10px;border-right:2.5px solid var(--gold);border-bottom:2.5px solid var(--gold);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.dtog[aria-expanded=false] .chev{transform:rotate(-45deg)}
+.dbody{margin-top:12px}
+.nd{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#14261A;z-index:1}
+.cd:not(.full) .nd{background:#8C6A1F}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(8,16,10,.72);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.scrim[hidden]{display:none}
+.modal{width:min(560px,100%);max-height:100%;overflow:auto;padding:26px}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:6px}
+.mh h2{margin:0}
+.close{border:1.5px solid var(--line);background:none;color:var(--cream);width:44px;height:44px;border-radius:2px;font:800 20px var(--disp);flex:none}
+.close:hover{border-color:var(--cream)}
+.mtask{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.mtask:first-child{border-top:0}
+.mtask .task{flex:1;padding:0}
+.mtask .mact{display:flex;gap:10px;flex:none}
+.mtask .mact button{border:0;background:none;color:var(--dim);font-size:13px;text-decoration:underline;padding:2px 0;min-height:28px}
+.medit{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.medit input{flex:1;min-width:160px;padding:9px 10px;background:var(--deep);border:1.5px solid var(--line);border-radius:2px;font-size:16px;color:var(--cream)}
+.pb{margin-bottom:14px}
+.pb .l{display:flex;justify-content:space-between;font:700 14px var(--disp);margin-bottom:5px}
+.pb .l span:last-child{color:var(--gold)}
+.pb.top .l span:first-child{color:var(--gold)}
+</style>
+
+<style>
+.jgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:820px){.jgrid{grid-template-columns:minmax(0,1fr)}}
+.quote{font-size:17px;line-height:1.6;white-space:pre-wrap;margin:0 0 8px;overflow-wrap:anywhere}
+.entry{border-top:1px solid var(--line);padding:16px 0}
+.entry:first-child{border-top:0;padding-top:0}
+.entry dl{margin:8px 0 0;display:grid;gap:8px}
+.entry dt{font:800 12px var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--gold)}
+.entry dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{font-size:13.5px;color:var(--dim)}
+.lockbox{border:1.5px dashed var(--line);border-radius:4px;padding:22px;color:var(--dim)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.chips button{background:none;border:1.5px solid var(--line);border-radius:2px;color:var(--dim);font:700 12.5px var(--disp);text-transform:uppercase;letter-spacing:.04em;padding:8px 12px;min-height:40px}
+.chips button.on{background:var(--cream);color:var(--deep);border-color:var(--cream)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.vc{background:var(--forest);border:1px solid var(--line);border-radius:4px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.vc b{font:800 18px var(--disp);text-transform:uppercase;letter-spacing:-.01em}
+.vc p{margin:0;color:var(--dim);font-size:15px}
+.vc.lk{background:repeating-linear-gradient(135deg,var(--hatch) 0 7px,transparent 7px 14px)}
+.stagehead{display:flex;align-items:baseline;gap:14px;margin:34px 0 14px;border-bottom:3px solid var(--gold);padding-bottom:8px}
+.stagehead .L{font:800 40px var(--disp);color:var(--gold);line-height:.9}
+.stagehead h2{margin:0}
+.anchors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:700px){.anchors{grid-template-columns:minmax(0,1fr)}}
+.big{font:800 clamp(20px,2.6vw,26px)/1.25 var(--disp);letter-spacing:-.01em;margin:0 0 8px}
+.jq{font:700 clamp(17px,1.8vw,20px)/1.35 var(--disp);margin:0 0 14px}
+.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:900px){.about{grid-template-columns:minmax(0,1fr)}}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.steps .L{font:800 44px var(--disp);color:var(--gold);line-height:.95}
+.steps b{font:800 16px var(--disp);text-transform:uppercase;letter-spacing:.02em;display:block}
+.steps span{color:var(--dim);font-size:15px}
+.list{width:100%;border-collapse:collapse}
+.list th{font:800 12px var(--disp);text-transform:uppercase;letter-spacing:.05em;color:var(--dim);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.list td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.list tr.r{cursor:pointer}
+.list tr.r:hover td{background:var(--hatch)}
+.list td.nm{font:800 17px var(--disp)}
+.list .n{text-align:right;white-space:nowrap}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px;margin-bottom:26px}
+.stat div{border-top:3px solid var(--gold);padding-top:10px}
+.stat b{display:block;font:800 34px var(--disp);line-height:1}
+.stat span{font-size:14px;color:var(--dim)}
+.qq{margin:0 0 30px}
+.qq .qn{font:800 13px var(--disp);color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.qq .qt{font:800 clamp(19px,2.4vw,23px)/1.3 var(--disp);letter-spacing:-.01em;margin:0 0 6px}
+.qq small{display:block;color:var(--dim);font-style:italic;margin-bottom:12px;font-size:15px}
+.opt{display:block;position:relative;background:var(--forest);border:1.5px solid var(--line);border-radius:3px;padding:16px 18px;margin-bottom:10px;cursor:pointer;line-height:1.5}
+.opt input{position:absolute;opacity:0}
+.opt:hover{border-color:var(--gold)}
+.opt:has(input:checked){border-color:var(--gold);background:var(--mid);box-shadow:0 0 0 1px var(--gold) inset}
+.opt:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.sticky{position:sticky;top:96px}
+@media(max-width:600px){.list thead{display:none}.list tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:12px 0;border-bottom:1px solid var(--line)}.list td{border:0;padding:3px 0}.list td.n{text-align:right}.list td.hm{display:none}}
+</style>
+
+<div class="scrim" id="dlg" hidden></div>
+<script>
+{
+const STAGES=[
+ {k:"A",name:"Awareness",weeks:[1,2],shift:"I keep filling this hole, and it's never enough.",what:"Realising there's a problem. Not a bad season or a missed goal, but a root problem: you've been trying to fill a God-shaped hole with things that were never designed to fill it."},
+ {k:"R",name:"Revelation",weeks:[3,4],shift:"My identity is in Christ, even if I only understand it in my head at first.",what:"Realising where your identity actually lies: in Jesus. You may know it logically before you feel it, and that's okay. This is where it stops being a Sunday-school answer and becomes the foundation you build on."},
+ {k:"I",name:"Insight",weeks:[5,6,7,8],shift:"I understand why my identity in Christ changes everything, and I'm growing in it.",what:"Taking action to grow closer to God through scripture and community, and dealing with the biggest question for an ambitious man: what do I do with my ambition?"},
+ {k:"S",name:"Surrender",weeks:[9,10],shift:"God loves me for who I am, not what I do, and that gives me peace.",what:"Moving from understanding to fully giving it to Him: your plans, your outcomes, your fears. Usually tested by something real."},
+ {k:"E",name:"Endurance",weeks:[11,12],shift:"When things get hard, my foundation holds.",what:"Hard seasons still come. The difference is that your identity no longer rises and falls with them. Suffering, chosen and unchosen, keeps you close to God."}];
+const ANCHORS=[
+ {ref:"Isaiah 60:1",topic:"Calling",text:"“Arise, shine, for your light has come, and the glory of the Lord has risen upon you.” The word the framework is named for."},
+ {ref:"Ephesians 5:14",topic:"Calling",text:"“Awake, O sleeper, and arise from the dead, and Christ will shine on you.” The movement ARISE walks you through: from asleep and empty to awake and standing on your real identity."}];
+const VERSES=[
+ {id:"job",ref:"Job",week:1,topic:"Honesty",text:"Job lost everything he built his life around, and the book doesn't rush him past his questions. Awareness starts the same way: honest that what you built your identity on can't hold the weight, bringing your real questions to God instead of burying them under the next goal."},
+ {id:"eph289",ref:"Ephesians 2:8–9",week:3,topic:"Identity",text:"Saved by grace through faith, not by your works, so no one can boast. Your worth isn't earned by performance."},
+ {id:"eph210",ref:"Ephesians 2:10",week:4,topic:"Identity",text:"You are God's workmanship, created in Christ Jesus for good works He prepared in advance. Your ambition is a gift from God when it's pointed at His plans."},
+ {id:"jas417",ref:"James 4:17",week:4,topic:"Action",text:"If you know the right thing to do and don't do it, it's sin. Once you know where your identity lies, it's a call to act on it."},
+ {id:"mt621",ref:"Matthew 6:21",week:5,topic:"Treasure",text:"Where your treasure is, your heart will be too. If you're chasing it for your own desires, it has become your treasure, and it will own your heart."},
+ {id:"mt624",ref:"Matthew 6:24",week:5,topic:"Treasure",text:"No one can serve two masters. You can't serve Jesus and your selfish ambition, or what worldly promises tell you."},
+ {id:"jas314",ref:"James 3:14–16",week:6,topic:"Ambition",text:"Selfish ambition and envy are no joke. Where they exist, you find disorder and every evil practice."},
+ {id:"jas43",ref:"James 4:3",week:7,topic:"Ambition",text:"You ask and don't receive because you ask with the wrong motives. It has to be His plan, and your ambition for that, and He will move."},
+ {id:"phil234",ref:"Philippians 2:3–4",week:8,topic:"Others first",text:"Do nothing from selfish ambition. Value others above yourself. It takes work, but through prayer and time you'll see how much it matters in your day-to-day life and your dreams."},
+ {id:"talents",ref:"Matthew 25:14–30",week:8,topic:"Stewardship",text:"The Parable of the Talents. The point isn't to compare your talents with anyone else's. It's to steward yours faithfully for the Master."},
+ {id:"1pet410",ref:"1 Peter 4:10",week:8,topic:"Stewardship",text:"Your ambition isn't a coincidence. You have gifts you were made to use, and it's your responsibility to use them."},
+ {id:"phil467",ref:"Philippians 4:6–7",week:9,topic:"Peace",text:"Don't be anxious about anything, but bring everything to God in prayer. His peace guards your heart, not because the situation is fixed, but because it's in His hands."},
+ {id:"phil413",ref:"Philippians 4:13",week:10,topic:"Peace",text:"Often slapped on gym walls as a performance mantra. In context, Paul is talking about contentment in any circumstance. Your strength flows from your identity in Christ, not the other way around."},
+ {id:"jas124",ref:"James 1:2–4",week:11,topic:"Perseverance",text:"Count it all joy when you face trials, because the testing of your faith produces perseverance. Let perseverance finish its work."},
+ {id:"rom534",ref:"Romans 5:3–4",week:11,topic:"Perseverance",text:"Suffering produces perseverance, perseverance produces character, and character produces hope."},
+ {id:"1pet41",ref:"1 Peter 4:1",week:11,topic:"Discipline",text:"Why training and doing hard things physically helps us grow closer to God. Chosen physical suffering is a spiritual discipline, not just a fitness habit."},
+ {id:"mt724",ref:"Matthew 7:24–27",week:12,topic:"Foundation",text:"The man who hears Jesus' words and puts them into practice built his house on the rock. The storms came, and it didn't fall."}];
+const WEEKS=[
+ {t:"Where does it hurt?",f:"We start with your story. What's your vehicle: sport, career, money, approval? Where have you been chasing a feeling that fades?",v:["job"],q:["What did you think would finally make you feel like enough? Did it?","If your sport, title, or income disappeared tomorrow, who would you be?"]},
+ {t:"The moving goalpost",f:"We look at specific moments where you hit the goal and felt empty. You name what you've really been chasing.",v:["job"],q:["When you lose, fail, or rest, how do you feel about yourself?","Name one win that felt hollow right after you hit it."]},
+ {t:"The God-shaped hole",f:"The core truth: your identity is in Christ, not your performance.",v:["eph289"],q:["Do you believe God's view of you changes based on how you perform?"]},
+ {t:"Made anew",f:"You were made new on purpose, for a purpose. Your ambition is a gift to steward, not something to suppress.",v:["eph210","jas417"],q:["What good works might God have prepared for you that your ambition could serve?","What's one thing you already know you should be doing but haven't?"]},
+ {t:"Treasure and master",f:"What is currently functioning as your treasure?",v:["mt621","mt624"],q:["If someone looked at your calendar and bank account, what would they say you treasure?"]},
+ {t:"The danger of selfish ambition",f:"Where has your ambition turned self-serving?",v:["jas314"],q:["Which of your goals would you still chase if no one ever knew you achieved them?"]},
+ {t:"Wrong asks",f:"Asking God to bless your plan vs. asking for His. Setting goals through discernment.",v:["jas43"],q:["When you pray about your goals, are you asking for your plan or His?"]},
+ {t:"Others before self",f:"Stewarding your gifts instead of comparing them, in your own arena.",v:["phil234","talents","1pet410"],q:["Where are you comparing your talents instead of stewarding them?"]},
+ {t:"What are you still holding?",f:"Naming what you haven't given to God yet, and practising surrender through prayer.",v:["phil467"],q:["What outcome are you still trying to control?"]},
+ {t:"Loved for who, not what",f:"Living from God's love instead of performing for it.",v:["phil413"],q:["How would you show up differently this week if you truly believed your worth was settled?","Where have you experienced God's peace when the situation didn't make sense?"]},
+ {t:"Suffering produces",f:"We connect a real hardship in your life to this frame, and treat chosen suffering as an ongoing spiritual discipline.",v:["jas124","rom534","1pet41"],q:["What hardship in your life has God used to build you?"]},
+ {t:"Built on rock",f:"We recap your ARISE journey and cast vision for how you'll keep living steadfast.",v:["mt724"],q:["What rhythms will keep you close to God when life gets busy or hard again?","What does it look like for you to live steadfast from here?"]}];
+const BEFORE_Q="Describe a recent day that felt like a setback or didn't meet your expectations. What was your first thought? What did you tell yourself about it?";
+const AFTER_Q="Now that you've gone through 12 weeks of ARISE, think of a moment that didn't go as planned. What goes through your head now? What story do you tell yourself?";
+const DECL="https://claude.ai/code/artifact/e8f18755-7d00-492f-acd8-1a64587d1623";
+const INTAKE="https://claude.ai/code/artifact/7008c2dc-2afb-4d10-a7fd-9fb81407257a";
+const VBY0=Object.fromEntries(VERSES.map(v=>[v.id,v]));
+let weekOv={},verseOv={},taskEdits={},clientTasks=[];
+const has=(o,k)=>o&&o[k]!==undefined&&o[k]!==null;
+function allVerses(){const out=[];
+  VERSES.forEach(v=>{const o=verseOv[v.id];if(o&&o.deleted)return;out.push(o?{...v,ref:has(o,"ref")?String(o.ref):v.ref,topic:has(o,"topic")?String(o.topic):v.topic,text:has(o,"text")?String(o.text):v.text,week:has(o,"week")?+o.week:v.week,edited:true}:v)});
+  Object.entries(verseOv).forEach(([id,o])=>{if(!VBY0[id]&&!o.deleted&&o.ref)out.push({id,ref:String(o.ref),topic:String(o.topic||"Other"),text:String(o.text||""),week:Math.min(12,Math.max(1,+o.week||1)),custom:true})});
+  return out.sort((a,b)=>a.week-b.week||String(a.ref).localeCompare(String(b.ref)))}
+const vby=id=>allVerses().find(v=>v.id===id);
+function WK(w){const d=WEEKS[w-1],o=weekOv["w"+w];if(!o)return d;
+  return{t:has(o,"t")?String(o.t):d.t,f:has(o,"f")?String(o.f):d.f,v:Array.isArray(o.v)?o.v.map(String):d.v,q:Array.isArray(o.q)?o.q.map(String):d.q,edited:true}}
+const stageOf=w=>STAGES.find(s=>s.weeks.includes(w));
+const DAYN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+function baseTasks(w,withHidden){
+  const W=WK(w),out=[["call",0,"Weekly call with Clay (45 min)"]];
+  if(w===1)out.push(["before",1,"Write your Before reflection in the Journal","#journal"]);
+  W.v.map(vby).filter(Boolean).forEach((v,i)=>out.push(["v"+i,Math.min(1+i*2,5)+(w===1?1:0),"Read and pray through "+v.ref]));
+  W.q.forEach((q,i)=>out.push(["q"+i,i?5:3,"Journal: "+q]));
+  if(w===4)out.push(["decl",4,"Complete your Biblical Declarations worksheet",DECL]);
+  if(w>4)out.push(["decl",6,"Speak your Biblical Declarations",DECL]);
+  if(w===12)out.push(["after",4,"Write your After reflection in the Journal","#journal"]);
+  return out.map(([id,d,text,link])=>{const tid="b"+w+"-"+id,e=taskEdits[tid]||{};
+    return{id:tid,day:has(e,"day")?Math.min(6,Math.max(0,+e.day)):Math.min(d,6),text:has(e,"text")?String(e.text):text,link:has(e,"link")?String(e.link):link,base:true,scope:"program",hiddenAll:!!e.hidden,edited:!!taskEdits[tid]}})
+    .filter(t=>withHidden||!t.hiddenAll);
+}
+const QS=[
+ ["How do you typically respond if you have a bad day or week?","A presentation went poorly at work, you had a bad day in the gym or at practice, etc.",["I fixate on it and push myself even harder to prove it was a fluke.","I immediately start thinking about how to make up for it. The next project, the next opportunity to look good.","I replay it, worried how this might affect what people think of me or how they view me.","I shut down, go quiet, and deal with it on my own without telling anyone."]],
+ ["How do you typically feel or respond when you hit a goal you set out to achieve?","A promotion, PR lift, PR run, an all-time performance in your sport, etc.",["It feels good for a minute, but I'm immediately focused on the next PR before I've even celebrated this one.","I enjoy it for a minute or two, but then think of all the things I need to do for the next promotion, pay-raise, or title.","I feel relief more than pride, like I finally measured up in other people's eyes.","I feel satisfied mostly because I did it myself, without needing anyone else."]],
+ ["How do you typically react or feel when something you counted on falls through with no warning?","",["I get frustrated and throw myself into fixing it or finding a way to still come out on top.","I start scrambling for a new plan that still makes me look capable and on top of things.","I worry about how it makes me look to the people counting on me.","I get annoyed I have to rely on other people or circumstances in the first place. I'd rather have controlled it myself."]],
+ ["When you see someone else hit a milestone that you wanted for yourself, or even one you didn't, what goes through your head?","",["I feel a pull to go train harder or chase something bigger so I don't fall behind.","I start comparing where they are to where I am, and feel like I've done more to deserve it. I'm definitely going to work harder to get further ahead.","I wonder if people see them as more successful or respected than me.","I tell myself they probably had help and I will get there on my own."]],
+ ["When you're genuinely struggling, what's your instinct around asking for help?","",["I'll ask for help but only if I think it will help me reach a new milestone. Something to actually help me.","I hesitate because I don't want people to think less of me or question my capability.","I want to ask, but I'm scared of how people will see me if I do.","I don't ask. I'd rather figure it out myself than depend on someone else."]],
+ ["It's Sunday evening before a big work week, or the night before a big game/performance. What's on your mind?","",["A little bit stressed about the outcome, but I'm running through everything I need to do to make sure I perform at my best.","Thinking about what this week could set up for me. What I need to do to make sure I'm one of the go to people at work.","Hoping I don't let anyone down and wondering what people will think if I do.","Mentally preparing to handle whatever comes up, on my own, without needing anyone else."]],
+ ["When someone pushes back on you or challenges something you did or said, how do you typically react?","",["I get defensive at first, then use it as fuel to prove them wrong.","I try to explain myself well so I don't lose ground or look bad.","It really gets to me. I replay it and wonder if they think less of me now.","I brush it off and trust my own read on the situation over theirs."]],
+ ["How are you affected mentally and in day-to-day life when you're forced into a time or season of rest?","Injury, vacation, slow season, etc.",["It's hard for me. I feel restless and antsy if I'm not working toward something.","I struggle with it. I feel like I'm falling behind while everyone else keeps moving forward.","I worry people will think I'm being lazy or not working hard enough.","I don't love it. Slowing down means relying on my body or circumstances instead of just pushing through."]],
+ ["What's the reason you work so hard? What keeps fueling you towards your goals?","",["Proving to myself that I'm getting better and haven't hit my ceiling.","Wanting to reach a level of success where people take me seriously.","Wanting people to be proud of me and see me in a good light.","Knowing I can rely on myself no matter what happens."]],
+ ["What makes a day feel like a success or “good day” to you?","",["Crushing a workout or hitting a personal best. Overall, being productive and doing all the things I'm supposed to.","Making visible progress. Closing a deal, getting recognized, moving up.","People telling me I did a good job or that they're proud of me.","Handling everything on my plate without needing help from others."]]];
+const CATS=["achiever","climber","approval","selfreliant"];
+const LBL={achiever:"Achiever",climber:"Climber",approval:"Approval-Seeker",selfreliant:"Self-Reliant"};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=k=>{const[y,m,d]=String(k).split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=d=>d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const fmtTs=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+const today=()=>key(new Date());
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
+function nextMonday(){const d=new Date();d.setHours(0,0,0,0);return key(addDays(d,(8-d.getDay())%7||7))}
+function curWeek(c){const diff=Math.floor((parse(today())-parse(c.start))/864e5);return diff<0?0:Math.min(13,Math.floor(diff/7)+1)}
+const statusOf=(w,c)=>w===0?"Starts "+fmt(parse(c.start)):w>12?"Graduated":"Week "+w+" of 12";
+const safeLink=l=>l&&(l[0]==="#"||/^https:\/\//.test(l));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let db=null,user=null,isAdmin=false,clients=[],checks={},customTasks=[],journal=[],ready=false,loadErr="";
+let mode=store.get("arise-mode")||"admin",asId=store.get("arise-as")||"",sel={},filter="All",answers={};
+let sb=null,session=null,authMsg="",adminChecked=false,subFor=null,unsubs=[],daysOpen=store.get("arise-days")!=="0",dayNotes={},openDay=null,editingTask=null,lastFocus=null;
+
+const CLIENT_TABS=[["program","My program"],["journal","Journal"],["resources","Resources"],["about","About"]];
+const ADMIN_TABS=[["admin","Clients"],["curriculum","Program"],["quiz","Identity quiz"]];
+function route(){const h=location.hash.slice(1);
+  if(h.startsWith("a-"))return{v:"aclient",id:h.slice(2),admin:true};
+  if(h==="admin"||h==="quiz"||h==="curriculum")return{v:h,admin:true};
+  if(["program","journal","resources","about"].includes(h))return{v:h,admin:false};
+  return{v:mode==="admin"&&isAdmin?"admin":"program",admin:mode==="admin"&&isAdmin}}
+function me(){return clients.find(c=>c.id===asId)||clients[0]||null}
+
+function chrome(r){
+  if(!isAdmin&&r.admin){location.hash="program";return}
+  mode=r.admin?"admin":"client";store.set("arise-mode",mode);
+  const tabs=r.admin?ADMIN_TABS:CLIENT_TABS,cur=r.v==="aclient"?"admin":r.v;
+  $("#tabs").innerHTML=tabs.map(([h,l])=>`<a href="#${h}" class="${cur===h?"on":""}">${l}</a>`).join("");
+  $("#modeSw").hidden=!isAdmin;
+  $("#modeSw").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+  const showAs=!r.admin&&isAdmin&&clients.length>0&&r.v!=="about";
+  $("#asBar").hidden=!showAs;
+  if(showAs){const m=me();$("#asSel").innerHTML=clients.map(c=>`<option value="${esc(c.id)}" ${m&&c.id===m.id?"selected":""}>${esc(c.name)}</option>`).join("")}
+}
+function render(){renderMain();if(openDay)renderDialog()}
+function renderSignIn(){
+  $("#tabs").innerHTML="";$("#modeSw").hidden=true;$("#asBar").hidden=true;$("#signOut").hidden=true;
+  if(authMsg==="setup")return $("#view").innerHTML=`<div class="box" style="max-width:560px;margin:0 auto"><h3>Almost there</h3><h2>Connect Supabase</h2><p>Add your Supabase project URL and anon key to <b>config.js</b>, then reload.</p></div>`;
+  $("#view").innerHTML=`<form class="box" id="siForm" style="max-width:480px;margin:6vh auto 0"><p class="k">Live Steadfast</p><h1>Sign in</h1>
+   <p class="dim">Enter your email and we'll send you a sign-in link.</p>
+   <label class="f">Email<input id="siEmail" type="email" autocomplete="email" required></label>
+   <button class="btn" style="width:100%">Email me a link</button><p class="err" id="siMsg">${esc(authMsg||"")}</p></form>`;
+  $("#siForm").onsubmit=async e=>{e.preventDefault();const em=$("#siEmail").value.trim();if(!em)return;const b=$("#siForm .btn");b.disabled=true;
+    const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+    b.disabled=false;$("#siMsg").textContent=error?"Couldn't send the link: "+error.message:"Check your inbox for the sign-in link.";$("#siMsg").className=error?"err":"ok"};
+}
+function renderMain(){
+  if(!session)return renderSignIn();
+  if(!adminChecked){$("#tabs").innerHTML="";$("#modeSw").hidden=true;return $("#view").innerHTML=`<div class="state">Loading…</div>`}
+  if(!isAdmin){chrome({v:"about",admin:false});$("#tabs").innerHTML="";$("#modeSw").hidden=true;$("#signOut").hidden=false;
+    return $("#view").innerHTML=`<div class="box" style="max-width:560px;margin:0 auto"><h3>Signed in</h3><h2>Your program isn't open yet</h2><p>Clay will set up your account. You're signed in as ${esc(session.user.email||"")}.</p></div>`}
+  const r=route();chrome(r);$("#signOut").hidden=false;
+  if(r.v==="quiz")return renderQuiz();
+  if(r.v==="about")return renderAbout();
+  if(!ready)return $("#view").innerHTML=`<div class="state">${esc(loadErr||"Loading…")}</div>`;
+  if(r.v==="admin")return renderAdmin();
+  if(r.v==="curriculum")return renderCurriculum();
+  if(r.v==="aclient"){const c=clients.find(x=>x.id===r.id);if(c)return renderAClient(c);return renderAdmin()}
+  const c=me();
+  if(!c)return $("#view").innerHTML=`<div class="box state"><h2>No program yet</h2><p>Your 12 weeks show up here once you've taken the identity quiz.</p>${isAdmin?`<a class="btn" href="#quiz">Take the quiz</a>`:""}</div>`;
+  watch(c.id);
+  if(r.v==="journal")return renderJournal(c,false);
+  if(r.v==="resources")return renderResources(c);
+  renderProgram(c,false);
+}
+
+/* ---------- shared pieces ---------- */
+function trackHTML(c,lockOn,selW){
+  const now=curWeek(c),start=parse(c.start),open=Math.max(1,now+1);
+  const heads=STAGES.map(s=>`<div class="stg" style="grid-column:${s.weeks[0]}/span ${s.weeks.length}"><b>${s.k}</b> · ${s.name}</div>`).join("");
+  return `<div class="track">${heads}${WEEKS.map((W,i)=>{const w=i+1,lk=lockOn&&w>open;
+    const cls=["wk",w<now?"done":"",w===now?"now":"",lk?"locked":"",w===selW?"sel":""].join(" ");
+    return `<button class="${cls}" data-week="${w}" ${lk?"disabled":""} aria-label="Week ${w}${lk?", locked":""}"><span class="n">${w}</span><span class="t">${lk?"Unlocks "+fmt(addDays(start,(w-2)*7)):esc(WK(w).t)}</span><span class="d">${fmt(addDays(start,i*7))}</span></button>`}).join("")}</div>`;
+}
+function pickWeek(c,lockOn){const now=curWeek(c),open=Math.max(1,now+1);let w=sel[c.id]??Math.min(12,Math.max(1,now));if(lockOn&&w>open)w=Math.min(12,open);sel[c.id]=w;return w}
+function weekBox(w,c){const W=WK(w),S=stageOf(w),cu=(c&&c.custom&&c.custom[w])||{},xq=Array.isArray(cu.q)?cu.q.map(String).filter(Boolean):[];
+  return `<div class="box"><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="k" style="margin:0">Week ${w} · ${S.k} ${S.name}</span></div>
+   <h2>${esc(W.t)}</h2><p>${esc(W.f)}</p><p class="shift">“${esc(S.shift)}”</p>
+   ${cu.note?`<div class="box deep" style="padding:16px 18px;margin:4px 0 6px"><h3 style="margin-bottom:6px">A note from Clay</h3><p style="margin:0;white-space:pre-wrap">${esc(cu.note)}</p></div>`:""}
+   <h3 style="margin-top:22px">Scripture</h3>${W.v.map(vby).filter(Boolean).map(v=>{return `<div class="verse"><b>${esc(v.ref)}</b> <span class="tag o" style="margin-left:6px">${esc(v.topic)}</span><p>${esc(v.text)}</p></div>`}).join("")}
+   <h3 style="margin-top:22px">Reflection</h3><ul class="q">${W.q.concat(xq).map(q=>`<li>${esc(q)}</li>`).join("")}</ul></div>`}
+function tasksFor(w,c,withHidden){const hid=(c&&Array.isArray(c.hidden))?c.hidden:[];
+  return baseTasks(w).concat(customTasks.filter(t=>t.week===w).map(t=>({...t,scope:"program"})),c?clientTasks.filter(t=>t.clientId===c.id&&t.week===w).map(t=>({...t,scope:"client"})):[])
+    .map(t=>({...t,hiddenFor:hid.includes(t.id)})).filter(t=>withHidden||!t.hiddenFor)}
+function daysHTML(c,w,canEdit){
+  const wStart=addDays(parse(c.start),(w-1)*7),tasks=tasksFor(w,c,canEdit);let done=0,all=0;
+  const html=DAYN.map((dn,d)=>{const date=addDays(wStart,d),k=key(date),ts=tasks.filter(t=>t.day===d);
+    return `<div class="day ${k===today()?"today":""}" data-k="${k}"><div class="dh"><b>${dn}${k===today()?" · Today":""}</b><span>${fmt(date)}</span></div>
+     ${ts.length?ts.map(t=>{const ck=!!checks[c.id+"__"+k+"__"+t.id];if(!t.hiddenFor){all++;if(ck)done++}
+       const tag=canEdit?`<span class="tag o" style="margin-left:6px;font-size:10.5px;padding:2px 6px">${t.scope==="client"?"Just him":"Program"}</span>`:"";
+       const act=!canEdit?"":t.scope==="client"?`<button class="x" data-cdel="${esc(t.id)}">Remove</button>`:`<button class="x" data-hide="${esc(t.id)}">${t.hiddenFor?"Show for him":"Hide for him"}</button>`;
+       if(t.hiddenFor)return `<div class="task hid"><span>${esc(t.text)}${tag} <em class="meta">hidden for him</em></span>${act}</div>`;
+       return `<label class="task ${ck?"ck":""}"><input type="checkbox" data-ck="${esc(t.id)}" data-date="${k}" ${ck?"checked":""}><span>${esc(t.text)}${safeLink(t.link)?` · <a href="${esc(t.link)}"${t.link[0]==="#"?"":' target="_blank" rel="noopener"'}>Open</a>`:""}${tag}</span>${act}</label>`}).join(""):`<div class="none">Nothing set for this day</div>`}
+</div>`}).join("")+(canEdit?`<form class="add"><select aria-label="Day">${DAYN.map((dn,i)=>`<option value="${i}">${dn}</option>`).join("")}</select><select aria-label="Who gets it"><option value="client">Just him</option><option value="program">Whole program</option></select><input aria-label="New task" placeholder="Add a task to week ${w}"><button class="btn ghost sm">Add</button></form>`:"");
+  return `<div class="box"><button class="dtog" id="dTog" aria-expanded="${daysOpen}" aria-controls="dBody"><h3><span class="chev"></span>Day by day</h3><span class="prog">${done} of ${all} done<span class="bar" style="display:block"><i style="width:${all?Math.round(done/all*100):0}%"></i></span></span></button><div class="dbody" id="dBody" ${daysOpen?"":"hidden"}>${html}</div></div>`;
+}
+function bindWeek(c,w){
+  const V=$("#view"),tg=$("#dTog");
+  if(tg)tg.onclick=()=>{daysOpen=!daysOpen;store.set("arise-days",daysOpen?"1":"0");tg.setAttribute("aria-expanded",daysOpen);$("#dBody").hidden=!daysOpen};
+  V.querySelectorAll("[data-week]").forEach(b=>b.onclick=()=>{sel[c.id]=+b.dataset.week;render()});
+  V.querySelectorAll("[data-ck]").forEach(i=>i.onchange=()=>toggleCheck(c.id,i.dataset.date,i.dataset.ck,i.checked));
+  V.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=e=>{e.preventDefault();db&&db.collection("clientTasks").doc(b.dataset.cdel).delete().catch(()=>{})});
+  V.querySelectorAll("[data-hide]").forEach(b=>b.onclick=e=>{e.preventDefault();if(!db)return;const id=b.dataset.hide,h=Array.isArray(c.hidden)?c.hidden.slice():[];
+    const i=h.indexOf(id);if(i>=0)h.splice(i,1);else h.push(id);db.collection("clients").doc(c.id).update({hidden:h}).catch(()=>{})});
+  V.querySelectorAll("form.add").forEach(f=>f.onsubmit=e=>{e.preventDefault();const inp=f.querySelector("input"),v=inp.value.trim();if(!v||!db)return;inp.value="";inp.blur();
+    const [dSel,sSel]=f.querySelectorAll("select"),data={week:w,day:+dSel.value,text:v.slice(0,200),createdAt:Date.now()};
+    (sSel.value==="client"?db.collection("clientTasks").add({...data,clientId:c.id}):db.collection("tasks").add(data)).catch(()=>{})});
+}
+function scoresHTML(c){const sc=c.scores||{},tot=CATS.reduce((a,k)=>a+(sc[k]||0),0)||1;
+  if(!c.scores)return `<p class="dim">No quiz on file.</p>`;
+  return CATS.slice().sort((a,b)=>(sc[b]||0)-(sc[a]||0)).map(k=>{const p=Math.round((sc[k]||0)/tot*100);return `<div class="pb ${k===c.type?"top":""}"><div class="l"><span>${LBL[k]}</span><span>${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join("")}
+
+/* ---------- calendar ---------- */
+function dayInfo(c,w,d){const k=key(addDays(parse(c.start),(w-1)*7+d)),ts=tasksFor(w,c).filter(t=>t.day===d);
+  const done=ts.filter(t=>checks[c.id+"__"+k+"__"+t.id]).length;return{k,all:ts.length,done}}
+function calHTML(c,lockOn){
+  const now=curWeek(c),open=Math.max(1,now+1),t=today();let checked=0,fullDays=0,streak=0,run=true;
+  for(let w=12;w>=1;w--)for(let d=6;d>=0;d--){const x=dayInfo(c,w,d);checked+=x.done;if(x.all&&x.done===x.all)fullDays++;
+    if(x.k>t||!x.all)continue;if(run){if(x.done===x.all)streak++;else if(x.k<t)run=false}}
+  const rows=WEEKS.map((W,i)=>{const w=i+1,lk=lockOn&&w>open,S=stageOf(w);
+    return `<div class="rl" style="grid-column:1">W${w}<small>${S.k}</small></div>`+DAYN.map((dn,d)=>{const x=dayInfo(c,w,d),dt=parse(x.k),lab=(dt.getDate()===1||(w===1&&d===0))?dt.toLocaleDateString(undefined,{month:"short"})+" "+dt.getDate():dt.getDate();
+      if(lk)return `<button class="cd lk" disabled aria-label="${fmt(dt)}, locked"><span>${lab}</span></button>`;
+      const cls=["cd",x.all&&x.done===x.all?"full":"",!x.all?"empty":"",x.k>t?"fut":"",x.k===t?"td":"",x.k<t&&x.all&&x.done<x.all?"missed":""].join(" ");
+      return `<button class="${cls}" data-cal="${w}" data-k="${x.k}" aria-label="${fmt(dt)}: ${x.all?x.done+" of "+x.all+" done":"no tasks"}" title="${fmt(dt)} · ${x.all?x.done+" of "+x.all+" done":"No tasks"}"><span>${lab}</span>${dayNotes[c.id+"__"+x.k]&&dayNotes[c.id+"__"+x.k].text?`<em class="nd" title="Has a note"></em>`:""}${x.all&&x.done<x.all&&x.done?`<i style="height:${Math.round(x.done/x.all*100)}%"></i>`:""}</button>`}).join("")}).join("");
+  return `<div class="box" style="margin-top:22px"><div class="head" style="margin-bottom:18px"><div><h3 style="margin:0 0 6px">Your calendar</h3><p class="dim" style="margin:0;font-size:15px">Every day of the 12 weeks. Gold days are fully checked off, a dot means a note. Tap a day to check off tasks and add notes.</p></div>
+   <div class="stat" style="margin:0;min-width:min(100%,360px)"><div><b>${checked}</b><span>Tasks done</span></div><div><b>${fullDays}</b><span>Full days</span></div><div><b>${streak}</b><span>Day streak</span></div></div></div>
+   <div class="cal"><div></div>${DAYN.map(d=>`<div class="ch">${d}</div>`).join("")}${rows}</div>
+   <div class="legend"><span><b style="background:#C9A961;border-color:#C9A961"></b>All done</span><span><b style="background:linear-gradient(to top,rgba(201,169,97,.35) 50%,#FBF8F1 50%)"></b>Partly done</span><span><b style="border-color:#B4533C"></b>Missed</span><span><b style="border-style:dashed"></b>No tasks</span>${lockOn?`<span><b style="background:repeating-linear-gradient(135deg,rgba(20,38,26,.2) 0 3px,transparent 3px 6px)"></b>Locked</span>`:""}</div></div>`;
+}
+function bindCal(c){$("#view").querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,w=+b.dataset.cal,d=Math.round((parse(k)-addDays(parse(c.start),(w-1)*7))/864e5);
+  lastFocus=b;openDay={cid:c.id,w,d,k};editingTask=null;renderDialog();const cl=$("#dlg .close");if(cl)cl.focus()})}
+
+/* ---------- day dialog ---------- */
+function closeDialog(){openDay=null;editingTask=null;$("#dlg").hidden=true;$("#dlg").innerHTML="";document.body.style.overflow="";
+  if(lastFocus&&document.body.contains(lastFocus))lastFocus.focus()}
+function renderDialog(){
+  const D=$("#dlg");if(!openDay){D.hidden=true;return}
+  const c=clients.find(x=>x.id===openDay.cid);if(!c){closeDialog();return}
+  const admin=route().admin,{w,d,k}=openDay,S=stageOf(w),date=parse(k),first=esc(String(c.name).split(" ")[0]);
+  const ts=tasksFor(w,c,admin).filter(t=>t.day===d),note=dayNotes[c.id+"__"+k];
+  const canEditT=t=>t.scope==="client"&&(admin||t.by==="client");
+  let done=0,all=0;
+  const rows=ts.map(t=>{const ck=!!checks[c.id+"__"+k+"__"+t.id];if(!t.hiddenFor){all++;if(ck)done++}
+    if(editingTask===t.id)return `<div class="mtask"><form class="medit" data-save="${esc(t.id)}"><input value="${esc(t.text)}" aria-label="Task text"><button class="btn sm">Save</button><button type="button" class="btn ghost sm" data-cancel>Cancel</button></form></div>`;
+    const tag=admin?`<span class="tag o" style="margin-left:6px;font-size:10.5px;padding:2px 6px">${t.scope==="client"?(t.by==="client"?"Added by him":"Just him"):"Program"}</span>`:(t.scope==="client"&&t.by==="client"?`<span class="tag o" style="margin-left:6px;font-size:10.5px;padding:2px 6px">Yours</span>`:"");
+    const acts=[canEditT(t)?`<button data-edit="${esc(t.id)}">Edit</button><button data-mdel="${esc(t.id)}">Delete</button>`:"",admin&&t.scope!=="client"?`<button data-mhide="${esc(t.id)}">${t.hiddenFor?"Show for him":"Hide for him"}</button>`:""].join("");
+    if(t.hiddenFor)return `<div class="mtask"><div class="task hid"><span>${esc(t.text)}${tag}</span></div><div class="mact">${acts}</div></div>`;
+    return `<div class="mtask"><label class="task ${ck?"ck":""}"><input type="checkbox" data-mck="${esc(t.id)}" ${ck?"checked":""}><span>${esc(t.text)}${safeLink(t.link)?` · <a href="${esc(t.link)}"${t.link[0]==="#"?"":' target="_blank" rel="noopener"'}>Open</a>`:""}${tag}</span></label><div class="mact">${acts}</div></div>`}).join("");
+  D.innerHTML=`<div class="box modal" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+   <div class="mh"><div><p class="k" style="margin-bottom:6px">Week ${w} · ${S.k} ${S.name}${admin?" · "+first:""}</p><h2 id="dlgT">${date.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</h2></div><button class="close" aria-label="Close">×</button></div>
+   <div class="prog" style="margin:4px 0 18px">${done} of ${all} done<div class="bar"><i style="width:${all?Math.round(done/all*100):0}%"></i></div></div>
+   <h3>Tasks</h3>${rows||`<div class="none">Nothing set for this day yet</div>`}
+   <form class="add" id="mAdd">${admin?`<select aria-label="Who gets it"><option value="client">Just him</option><option value="program">Whole program</option></select>`:""}<input aria-label="New task" placeholder="${admin?"Add a task for this day":"Add your own task for today"}"><button class="btn ghost sm">Add</button></form>
+   <h3 style="margin-top:24px">Notes for the day</h3>
+   <form id="mNote"><label class="f" style="margin-bottom:10px"><span class="sr" style="position:absolute;left:-9999px">Notes</span><textarea id="mNoteT" placeholder="${admin?"Notes on his day":"How did today go? What's on your mind?"}">${esc(note?note.text:"")}</textarea></label>
+   <div class="row"><button class="btn sm">Save note</button><span class="meta" id="mNoteMsg">${note&&note.updatedAt?"Saved "+new Date(note.updatedAt).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):""}</span></div></form>
+   <div class="row" style="justify-content:space-between;margin-top:22px;border-top:1px solid var(--line);padding-top:16px"><button class="btn ghost sm" id="mWeek">Open week ${w}</button><button class="btn sm" id="mDone">Done</button></div></div>`;
+  D.hidden=false;document.body.style.overflow="hidden";
+  const M=D.querySelector(".modal"),blur=()=>document.activeElement&&document.activeElement.blur();
+  D.querySelector(".close").onclick=closeDialog;$("#mDone").onclick=closeDialog;
+  $("#mWeek").onclick=()=>{sel[c.id]=w;closeDialog();render();const el=$("#view").querySelector(`.day[data-k="${k}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})};
+  M.querySelectorAll("[data-mck]").forEach(i=>i.onchange=()=>toggleCheck(c.id,k,i.dataset.mck,i.checked));
+  M.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{editingTask=b.dataset.edit;renderDialog();const i=M.ownerDocument.querySelector(".medit input");if(i)i.focus()});
+  M.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{editingTask=null;renderDialog()});
+  M.querySelectorAll("[data-save]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const v=f.querySelector("input").value.trim();if(!v||!db)return;
+    try{await db.collection("clientTasks").doc(f.dataset.save).update({text:v.slice(0,200)});editingTask=null;blur();renderDialog()}catch(x){}});
+  M.querySelectorAll("[data-mdel]").forEach(b=>b.onclick=()=>db&&db.collection("clientTasks").doc(b.dataset.mdel).delete().catch(()=>{}));
+  M.querySelectorAll("[data-mhide]").forEach(b=>b.onclick=()=>{if(!db)return;const id=b.dataset.mhide,h=Array.isArray(c.hidden)?c.hidden.slice():[];const i=h.indexOf(id);if(i>=0)h.splice(i,1);else h.push(id);
+    db.collection("clients").doc(c.id).update({hidden:h}).catch(()=>{})});
+  $("#mAdd").onsubmit=e=>{e.preventDefault();const f=e.target,inp=f.querySelector("input"),v=inp.value.trim();if(!v||!db)return;inp.value="";blur();
+    const sc=f.querySelector("select"),data={week:w,day:d,text:v.slice(0,200),createdAt:Date.now()};
+    (sc&&sc.value==="program"?db.collection("tasks").add(data):db.collection("clientTasks").add({...data,clientId:c.id,by:admin?"coach":"client"})).catch(()=>{})};
+  $("#mNote").onsubmit=async e=>{e.preventDefault();if(!db)return;const t=$("#mNoteT").value.trim().slice(0,5000),ref=db.collection("dayNotes").doc(c.id+"__"+k);
+    try{if(t)await ref.set({clientId:c.id,date:k,text:t,updatedAt:Date.now()});else await ref.delete();blur();$("#mNoteMsg").textContent=t?"Saved":"Note cleared"}catch(x){$("#mNoteMsg").textContent="Couldn't save"}};
+}
+
+/* ---------- client: program ---------- */
+function renderProgram(c){
+  const now=curWeek(c),w=pickWeek(c,true),first=String(c.name).split(" ")[0];
+  $("#view").innerHTML=`<div class="head"><div><p class="k">The ARISE Framework</p><h1>Welcome back, ${esc(first)}</h1>
+   <div class="row"><span class="tag">${esc(LBL[c.type]||"ARISE")}</span><span class="dim">${statusOf(now,c)} · ${fmt(parse(c.start))} to ${fmt(addDays(parse(c.start),83))}</span></div></div>
+   <a class="btn ghost sm" href="#journal">Open your journal</a></div>
+   ${trackHTML(c,true,w)}
+   <p class="dim" style="font-size:14px;margin:10px 0 0">Each week opens a week before it starts. Finished weeks stay open to look back on.</p>
+   <div class="two">${weekBox(w,c)}${daysHTML(c,w,false)}</div>
+   ${calHTML(c,true)}`;
+  bindWeek(c,w);bindCal(c);
+}
+
+/* ---------- client: journal ---------- */
+function renderJournal(c,adminSide){
+  const now=curWeek(c),mine=journal.filter(j=>j.clientId===c.id);
+  const before=mine.find(j=>j.kind==="before"),after=mine.find(j=>j.kind==="after");
+  const setbacks=mine.filter(j=>j.kind==="setback").sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const afterOpen=now>=12||adminSide;
+  const reflect=(kind,q,e,open)=>`<div class="box ${kind==="after"?"deep":""}"><h3>${kind==="before"?"Before · Week 1":"After · Week 12"}</h3><p class="jq">${esc(q)}</p>
+   ${e?`<p class="quote">${esc(e.text)}</p><p class="meta">Written ${fmtTs(e.createdAt)}</p>`
+     :adminSide?`<p class="dim">Not written yet.</p>`
+     :open?`<form data-ref="${kind}"><label class="f">Your answer<textarea id="ref-${kind}" required></textarea></label><button class="btn sm">Save</button><div class="err"></div></form>`
+     :`<div class="lockbox">Opens in week 12, ${fmt(addDays(parse(c.start),77))}. You'll answer the same question again and see how your answer changed.</div>`}</div>`;
+  const list=setbacks.length?setbacks.map(e=>`<div class="entry"><span class="meta">${fmtTs(e.createdAt)}</span><dl><dt>What happened</dt><dd>${esc(e.happened)}</dd><dt>What I thought</dt><dd>${esc(e.thought)}</dd><dt>What I know now</dt><dd>${esc(e.know)}</dd></dl></div>`).join("")
+    :`<p class="dim">${adminSide?"No entries yet.":"No entries yet. When a day goes sideways, come back here."}</p>`;
+  const html=`${adminSide?"":`<div class="head"><div><p class="k">Journal</p><h1>Before, during, after</h1><p class="dim" style="max-width:640px;margin:0">One question at the start, the same question at the end, and a short entry whenever a day doesn't go as planned. Clay reads these with you on calls.</p></div></div>`}
+   <div class="jgrid">${reflect("before",BEFORE_Q,before,true)}${reflect("after",AFTER_Q,after,afterOpen)}</div>
+   <div class="side" style="margin-top:22px">
+    <div class="box"><h3>Setback response journal</h3>${list}</div>
+    ${adminSide?"":`<form class="box" id="sbForm"><h3>New entry</h3><p class="dim" style="font-size:15px">A bad day, a missed workout, a hard conversation. Write the spiral down, then answer it with the truth.</p>
+     <label class="f">What happened?<textarea id="sbH" style="min-height:80px"></textarea></label>
+     <label class="f">What did you think?<textarea id="sbT" style="min-height:80px"></textarea></label>
+     <label class="f">What do you know now?<textarea id="sbK" style="min-height:80px"></textarea></label>
+     <button class="btn sm">Save entry</button><div class="err" id="sbErr"></div></form>`}</div>`;
+  if(adminSide)return html;
+  $("#view").innerHTML=html;
+  $("#view").querySelectorAll("form[data-ref]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const kind=f.dataset.ref,t=$("#ref-"+kind).value.trim(),er=f.querySelector(".err");
+    if(!t)return er.textContent="Write your answer first.";if(!db)return er.textContent="Sign in to save.";
+    f.querySelector("button").disabled=true;
+    try{await db.collection("journal").doc(c.id+"__"+kind).set({clientId:c.id,kind,text:t.slice(0,5000),createdAt:Date.now()})}catch(x){er.textContent="Couldn't save. Try again.";f.querySelector("button").disabled=false}});
+  $("#sbForm").onsubmit=async e=>{e.preventDefault();const h=$("#sbH").value.trim(),t=$("#sbT").value.trim(),k=$("#sbK").value.trim();
+    if(!h||!t||!k)return $("#sbErr").textContent="Answer all three questions.";if(!db)return $("#sbErr").textContent="Sign in to save.";
+    const b=$("#sbForm button");b.disabled=true;
+    try{await db.collection("journal").add({clientId:c.id,kind:"setback",happened:h.slice(0,3000),thought:t.slice(0,3000),know:k.slice(0,3000),createdAt:Date.now()})}catch(x){$("#sbErr").textContent="Couldn't save. Try again.";b.disabled=false}};
+}
+
+/* ---------- client: resources ---------- */
+function renderResources(c){
+  const now=curWeek(c),open=Math.max(1,now+1),AV=allVerses(),topics=["All",...new Set(AV.map(v=>v.topic))];
+  if(!topics.includes(filter))filter="All";
+  const shown=AV.filter(v=>filter==="All"||v.topic===filter);
+  const card=v=>{const lk=v.week>open;return `<div class="vc ${lk?"lk":""}"><div class="row" style="justify-content:space-between"><span class="tag o">${esc(v.topic)}</span><span class="meta">Week ${v.week}</span></div><b>${esc(v.ref)}</b>${lk?`<p>Opens with week ${v.week}, ${fmt(addDays(parse(c.start),(v.week-2)*7))}.</p>`:`<p>${esc(v.text)}</p>`}</div>`};
+  $("#view").innerHTML=`<div class="head"><div><p class="k">Resources</p><h1>The scripture behind ARISE</h1><p class="dim" style="max-width:640px;margin:0">Every verse in the program, grouped by stage, with what it means for you. New verses open as your weeks do.</p></div></div>
+   <div class="anchors">${ANCHORS.map(a=>`<div class="box deep"><h3>Anchor verse · ${esc(a.topic)}</h3><p class="big">${esc(a.ref)}</p><p class="dim" style="margin:0">${esc(a.text)}</p></div>`).join("")}</div>
+   <div class="chips" style="margin-top:30px" role="group" aria-label="Filter by topic">${topics.map(t=>`<button data-t="${esc(t)}" class="${t===filter?"on":""}">${esc(t)}</button>`).join("")}</div>
+   ${STAGES.map(s=>{const vs=shown.filter(v=>s.weeks.includes(v.week));if(!vs.length)return "";
+     return `<div class="stagehead"><span class="L">${s.k}</span><h2>${s.name}</h2><span class="dim" style="margin-left:auto;font-size:14px;white-space:nowrap">Weeks ${s.weeks[0]}–${s.weeks[s.weeks.length-1]}</span></div><p class="dim" style="max-width:720px">${esc(s.what)}</p><div class="lib">${vs.map(card).join("")}</div>`}).join("")}
+   <div class="box" style="margin-top:34px"><h3>Worksheets</h3><p style="margin:0"><a href="${DECL}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600">Biblical Declarations worksheet</a> <span class="dim">· introduced at the end of week 4, used through the rest of the program</span></p></div>`;
+  $("#view").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{filter=b.dataset.t;render()});
+}
+
+/* ---------- about ---------- */
+function renderAbout(){
+  $("#view").innerHTML=`<div class="about"><div>
+   <p class="k">About</p><h1>Live Steadfast and the ARISE Framework</h1>
+   <p style="font-size:18px">ARISE is a 12-week, one-on-one coaching program for ambitious Christian men whose sense of worth has become tied to performance: on the field, at work, in the gym, or in what other people think.</p>
+   <p class="dim">Most “find your identity” messages tell driven men to want less. ARISE says the opposite. Keep the drive, and change where it comes from and what it's for. You stop being run by results, and you're free to chase big things because of who you are in Christ, not to prove who you are.</p>
+   <h3 style="margin-top:30px">The five stages</h3>
+   <ol class="steps">${STAGES.map(s=>`<li><span class="L">${s.k}</span><div><b>${s.name} · Weeks ${s.weeks[0]}–${s.weeks[s.weeks.length-1]}</b><span>${esc(s.what)}</span></div></li>`).join("")}</ol>
+   <h3 style="margin-top:30px">Live Steadfast</h3>
+   <p class="dim">ARISE ends, but the journey doesn't. Graduating means moving into Live Steadfast: an identity rooted in Christ instead of performance, and a community of men who keep pursuing big things for the right reasons, together.</p>
+  </div><div>
+   <div class="box deep"><h3>About Clay</h3>
+   <p class="big">“I lived in it for three years. I didn't have to. I never had an example of what this looks like.”</p>
+   <p class="dim">From the outside, I was killing it. Two-year captain of my high school soccer team, captain of my Division III college team, a cum laude Computer Science degree, a software engineering job at a startup that was later acquired, and Olympic weightlifting at The Arnold.</p>
+   <p class="dim">Every one of those was supposed to be the thing that finally made me feel like enough. Every time, the feeling faded. When soccer ended after college, I hit my emptiest season.</p>
+   <p class="dim">Then I found where my identity actually lies: in Jesus. Later came a year full of things my wife and I couldn't control, and instead of coming apart, I felt a peace I can't explain any other way.</p>
+   <p class="dim" style="margin:0">ARISE is the path I walked. My job is to walk it with you, every step.</p></div>
+   <div class="box" style="margin-top:18px"><h3>How it works</h3>
+   <ul class="q"><li>A weekly 45-minute call, one on one</li><li>A week-by-week path that opens as you go</li><li>Daily tasks: scripture, journaling, declarations</li><li>A setback journal to track how you respond when things go wrong</li></ul></div>
+  </div></div>`;
+}
+
+/* ---------- admin ---------- */
+function weekStats(c){const now=curWeek(c);if(now<1||now>12)return{done:0,all:0};const w=now,wStart=addDays(parse(c.start),(w-1)*7);let done=0,all=0;
+  tasksFor(w,c).forEach(t=>{all++;if(checks[c.id+"__"+key(addDays(wStart,t.day))+"__"+t.id])done++});return{done,all}}
+function renderAdmin(){
+  const list=clients.slice().sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+  const active=list.filter(c=>{const w=curWeek(c);return w>=1&&w<=12}).length;
+  const jcount=id=>journal.filter(j=>j.clientId===id).length;
+  $("#view").innerHTML=`<div class="head"><div><p class="k">Admin</p><h1>Your clients</h1><p class="dim" style="margin:0;max-width:600px">Everyone who takes the identity quiz lands here with his result. Open a client to see his progress, journal and notes.</p></div><a class="btn" href="#quiz">Add through the quiz</a></div>
+   <div class="stat"><div><b>${list.length}</b><span>Clients</span></div><div><b>${active}</b><span>In their 12 weeks</span></div><div><b>${list.filter(c=>curWeek(c)===0).length}</b><span>Starting soon</span></div><div><b>${list.filter(c=>curWeek(c)>12).length}</b><span>Graduated</span></div></div>
+   ${list.length?`<div class="box" style="padding:8px 12px"><table class="list"><thead><tr><th>Client</th><th>Type</th><th>Status</th><th class="hm">Started</th><th class="n hm">Journal</th></tr></thead><tbody>
+   ${list.map(c=>`<tr class="r" data-go="${esc(c.id)}" tabindex="0"><td class="nm">${esc(c.name)}</td><td><span class="tag o">${esc(LBL[c.type]||"No quiz")}</span></td><td>${statusOf(curWeek(c),c)}</td><td class="hm">${fmt(parse(c.start))}</td><td class="n hm">${jcount(c.id)}</td></tr>`).join("")}</tbody></table></div>`
+   :`<div class="box state"><h2>No clients yet</h2><p>When someone finishes the quiz, he shows up here.</p><a class="btn" href="#quiz">Take the quiz yourself to try it</a></div>`}`;
+  $("#view").querySelectorAll("[data-go]").forEach(r=>{const go=()=>location.hash="a-"+r.dataset.go;r.onclick=go;r.onkeydown=e=>{if(e.key==="Enter")go()}});
+}
+function renderAClient(c){
+  watch(c.id);
+  const now=curWeek(c),w=pickWeek(c,false);
+  $("#view").innerHTML=`<a href="#admin" class="dim" style="font-size:14px">← All clients</a>
+   <div class="head" style="margin-top:8px"><div><h1>${esc(c.name)}</h1><div class="row"><span class="tag">${esc(LBL[c.type]||"No quiz")}</span><span class="dim">${statusOf(now,c)} · ${fmt(parse(c.start))} to ${fmt(addDays(parse(c.start),83))}</span></div></div>
+   <button class="btn ghost sm" id="asBtn">See his client view</button></div>
+   ${trackHTML(c,false,w)}
+   <p class="dim" style="font-size:14px;margin:10px 0 0">Admin view shows every week. Changes here are for ${esc(String(c.name).split(" ")[0])} only, unless you pick Whole program. <a href="#curriculum" style="color:var(--gold)">Edit the program for everyone</a></p>
+   <div class="two">${weekBox(w,c)}<div>${daysHTML(c,w,true)}${customHTML(c,w)}</div></div>
+   ${calHTML(c,false)}
+   <div class="side" style="margin-top:22px"><div><h2 style="margin-top:12px">Journal</h2>${renderJournal(c,true)}</div>
+   <aside class="box sticky"><h3>Quiz result</h3>${scoresHTML(c)}${c.email?`<p class="dim" style="font-size:14px;overflow-wrap:anywhere">${esc(c.email)}</p>`:""}
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <label class="f">Name<input id="fName" value="${esc(c.name)}"></label>
+    <label class="f">Start date<input type="date" id="fStart" value="${esc(c.start)}"></label>
+    <label class="f">Coach notes<textarea id="fNotes" placeholder="What came up on calls, prayer requests, next steps">${esc(c.notes||"")}</textarea></label>
+    <div class="row"><button class="btn sm" id="saveC">Save</button><span class="ok" id="saveMsg"></span></div>
+    <p style="font-size:14px;margin:18px 0 0"><a href="${INTAKE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600">Coaching agreement and intake form</a></p>
+    <div id="delWrap" style="margin-top:18px"><button class="btn ghost sm" id="delC">Remove client</button></div></aside></div>`;
+  bindWeek(c,w);bindCal(c);bindCustom(c,w);
+  $("#asBtn").onclick=()=>{asId=c.id;store.set("arise-as",c.id);location.hash="program"};
+  $("#saveC").onclick=async()=>{const s=$("#fStart").value,n=$("#fName").value.trim();if(!isDate(s)||!n)return $("#saveMsg").textContent="Name and start date needed";
+    $("#saveC").disabled=true;try{await db.collection("clients").doc(c.id).update({name:n.slice(0,80),start:s,notes:$("#fNotes").value.slice(0,5000)});$("#saveMsg").textContent="Saved"}catch(e){$("#saveMsg").textContent="Couldn't save"}$("#saveC").disabled=false};
+  $("#delC").onclick=()=>{$("#delWrap").innerHTML=`<p style="font-size:14px">Remove ${esc(c.name)}? His check-offs and journal stay stored but won't show.</p><div class="row"><button class="btn sm" id="delY">Remove</button><button class="btn ghost sm" id="delN">Keep</button></div>`;
+    $("#delN").onclick=()=>render();$("#delY").onclick=async()=>{try{await db.collection("clients").doc(c.id).delete();location.hash="admin"}catch(e){}}};
+}
+
+/* ---------- per-client customizing ---------- */
+function customHTML(c,w){const cu=(c.custom&&c.custom[w])||{},first=esc(String(c.name).split(" ")[0]);
+  return `<form class="box" id="cuForm" style="margin-top:22px"><h3>Week ${w}, just for ${first}</h3>
+   <p class="dim" style="font-size:15px">Shows in his week ${w} lesson. Leave blank for none.</p>
+   <label class="f">Note from you<textarea id="cuNote" placeholder="Something specific to him this week">${esc(cu.note||"")}</textarea></label>
+   <label class="f">Extra reflection questions, one per line<textarea id="cuQ" style="min-height:80px">${esc((Array.isArray(cu.q)?cu.q:[]).join("\n"))}</textarea></label>
+   <div class="row"><button class="btn sm">Save for ${first}</button><span class="ok" id="cuMsg"></span></div></form>`}
+function bindCustom(c,w){const f=$("#cuForm");if(!f)return;f.onsubmit=async e=>{e.preventDefault();if(!db)return;
+  const note=$("#cuNote").value.trim().slice(0,3000),q=$("#cuQ").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,10).map(x=>x.slice(0,300));
+  const custom={...(c.custom||{})};if(note||q.length)custom[w]={note,q};else delete custom[w];
+  try{await db.collection("clients").doc(c.id).update({custom});$("#cuMsg").textContent="Saved";document.activeElement&&document.activeElement.blur()}catch(x){$("#cuMsg").textContent="Couldn't save"}}}
+
+/* ---------- program editor ---------- */
+let curW=1;
+function renderCurriculum(){
+  const w=curW,W=WK(w),S=stageOf(w),AV=allVerses(),bt=baseTasks(w,true),ct=customTasks.filter(t=>t.week===w);
+  const daySel=(d,id)=>`<select data-f="day" aria-label="Day">${DAYN.map((n,i)=>`<option value="${i}" ${i===d?"selected":""}>${n}</option>`).join("")}</select>`;
+  const row=(t,kind)=>`<div class="ed ${t.hiddenAll?"off":""}" data-kind="${kind}" data-id="${esc(t.id)}">${daySel(t.day)}<div><input data-f="text" value="${esc(t.text)}" aria-label="Task"><input data-f="link" value="${esc(t.link||"")}" placeholder="Link (optional)" aria-label="Link" style="margin-top:6px"></div>
+    <div class="acts"><button class="btn sm" data-act="save">Save</button>${kind==="base"?`<button class="btn ghost sm" data-act="${t.hiddenAll?"restore":"hide"}">${t.hiddenAll?"Restore":"Hide"}</button>${t.edited&&!t.hiddenAll?`<button class="btn ghost sm" data-act="restore">Original</button>`:""}`:`<button class="btn ghost sm" data-act="del">Delete</button>`}</div></div>`;
+  $("#view").innerHTML=`<div class="head"><div><p class="k">Admin · Program</p><h1>Edit the ARISE program</h1><p class="dim" style="margin:0;max-width:680px">Changes here reach every client. To change something for one man, open him under Clients.</p></div></div>
+   <div class="wchips" role="group" aria-label="Week">${WEEKS.map((_,i)=>`<button data-cw="${i+1}" class="${i+1===w?"on":""} ${weekOv["w"+(i+1)]?"ed2":""}" aria-label="Week ${i+1}">${i+1}</button>`).join("")}</div>
+   <div class="two" style="margin-top:0">
+    <form class="box" id="wkForm"><div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="k" style="margin:0">Week ${w} · ${S.k} ${S.name}</span>${W.edited?`<span class="tag o">Edited</span>`:""}</div>
+     <label class="f">Title<input id="wT" value="${esc(W.t)}"></label>
+     <label class="f">Focus<textarea id="wF">${esc(W.f)}</textarea></label>
+     <div class="f" style="font:700 12.5px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--dim);margin-bottom:6px">Scripture this week</div>
+     <div class="vpick">${AV.map(v=>`<label><input type="checkbox" value="${esc(v.id)}" ${W.v.includes(v.id)?"checked":""}><span>${esc(v.ref)} <span class="meta">· wk ${v.week}</span></span></label>`).join("")}</div>
+     <label class="f" style="margin-top:14px">Reflection questions, one per line<textarea id="wQ">${esc(W.q.join("\n"))}</textarea></label>
+     <div class="row"><button class="btn sm">Save week ${w}</button>${W.edited?`<button type="button" class="btn ghost sm" id="wReset">Reset to original</button>`:""}<span class="ok" id="wMsg"></span></div></form>
+    <div class="box"><h3>Week ${w} tasks for everyone</h3><p class="dim" style="font-size:15px">Built-in tasks follow the week's scripture and questions. Hide one to drop it for everyone.</p>
+     <div id="tEd">${bt.map(t=>row(t,"base")).join("")}${ct.map(t=>row(t,"custom")).join("")}</div>
+     <form class="add" id="tAdd"><select aria-label="Day">${DAYN.map((n,i)=>`<option value="${i}">${n}</option>`).join("")}</select><input aria-label="New task" placeholder="New task for week ${w}"><button class="btn ghost sm">Add</button></form></div>
+   </div>
+   <div class="box" style="margin-top:22px"><div class="head" style="margin-bottom:8px"><div><h3 style="margin:0 0 6px">Verse library</h3><p class="dim" style="margin:0;font-size:15px">What clients see under Resources. The week sets when it opens for them.</p></div></div>
+    <div id="vEd">${AV.map(v=>`<div class="vrow" data-vid="${esc(v.id)}"><input data-f="ref" value="${esc(v.ref)}" aria-label="Reference"><input data-f="topic" value="${esc(v.topic)}" aria-label="Topic"><select data-f="week" aria-label="Week">${WEEKS.map((_,i)=>`<option ${i+1===v.week?"selected":""}>${i+1}</option>`).join("")}</select><textarea data-f="text" aria-label="What it means">${esc(v.text)}</textarea>
+      <div class="acts"><button class="btn sm" data-vact="save">Save</button><button class="btn ghost sm" data-vact="del">Remove</button>${v.edited?`<button class="btn ghost sm" data-vact="orig">Original</button>`:""}</div></div>`).join("")}</div>
+    <form class="vrow" id="vAdd" style="border-top:3px solid var(--gold);margin-top:8px"><input data-f="ref" placeholder="e.g. Colossians 3:23" aria-label="New reference"><input data-f="topic" placeholder="Topic" aria-label="New topic"><select data-f="week" aria-label="Week">${WEEKS.map((_,i)=>`<option>${i+1}</option>`).join("")}</select><textarea data-f="text" placeholder="What it means for him" aria-label="New verse text"></textarea><div class="acts"><button class="btn sm">Add verse</button></div></form>
+    <p class="err" id="vErr"></p></div>`;
+  const V=$("#view"),ok=m=>{$("#wMsg").textContent=m},blur=()=>document.activeElement&&document.activeElement.blur();
+  V.querySelectorAll("[data-cw]").forEach(b=>b.onclick=()=>{curW=+b.dataset.cw;render()});
+  $("#wkForm").onsubmit=async e=>{e.preventDefault();if(!db)return;const t=$("#wT").value.trim(),f=$("#wF").value.trim();if(!t)return ok("Add a title");
+    const v=[...V.querySelectorAll(".vpick input:checked")].map(i=>i.value),q=$("#wQ").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,300)).slice(0,10);
+    try{await db.collection("weeks").doc("w"+w).set({t:t.slice(0,120),f:f.slice(0,2000),v,q,updatedAt:Date.now()});blur();ok("Saved")}catch(x){ok("Couldn't save")}};
+  const rs=$("#wReset");if(rs)rs.onclick=()=>db&&db.collection("weeks").doc("w"+w).delete().catch(()=>{});
+  V.querySelectorAll("#tEd .ed").forEach(el=>el.querySelectorAll("[data-act]").forEach(b=>b.onclick=async e=>{e.preventDefault();if(!db)return;
+    const id=el.dataset.id,kind=el.dataset.kind,act=b.dataset.act,val=f=>el.querySelector(`[data-f="${f}"]`).value,link=val("link").trim();
+    const data={day:+val("day"),text:val("text").trim().slice(0,200),link:safeLink(link)?link.slice(0,500):""};if(act==="save"&&!data.text)return;
+    try{if(kind==="base"){const ref=db.collection("taskEdits").doc(id);
+        if(act==="save")await ref.set(data);else if(act==="hide")await ref.set({...(taskEdits[id]||{}),hidden:true});else await ref.delete()}
+      else{const ref=db.collection("tasks").doc(id);if(act==="save")await ref.update(data);else await ref.delete()}blur()}catch(x){}}));
+  $("#tAdd").onsubmit=e=>{e.preventDefault();const f=e.target,inp=f.querySelector("input"),v=inp.value.trim();if(!v||!db)return;inp.value="";inp.blur();
+    db.collection("tasks").add({week:w,day:+f.querySelector("select").value,text:v.slice(0,200),createdAt:Date.now()}).catch(()=>{})};
+  const vdata=el=>{const g=f=>el.querySelector(`[data-f="${f}"]`).value.trim();return{ref:g("ref").slice(0,80),topic:(g("topic")||"Other").slice(0,40),week:+g("week")||1,text:g("text").slice(0,1500)}};
+  V.querySelectorAll("#vEd .vrow").forEach(el=>el.querySelectorAll("[data-vact]").forEach(b=>b.onclick=async e=>{e.preventDefault();if(!db)return;
+    const id=el.dataset.vid,act=b.dataset.vact,ref=db.collection("verses").doc(id);
+    try{if(act==="save"){const d=vdata(el);if(!d.ref)return $("#vErr").textContent="A verse needs a reference.";await ref.set(d)}
+      else if(act==="del"){if(VBY0[id])await ref.set({deleted:true});else await ref.delete()}
+      else await ref.delete();blur();$("#vErr").textContent=""}catch(x){$("#vErr").textContent="Couldn't save that verse."}}));
+  $("#vAdd").onsubmit=async e=>{e.preventDefault();if(!db)return;const d=vdata(e.target);if(!d.ref)return $("#vErr").textContent="Add a reference first.";
+    try{await db.collection("verses").doc("c"+Date.now().toString(36)).set(d);e.target.reset();blur();$("#vErr").textContent=""}catch(x){$("#vErr").textContent="Couldn't add that verse."}};
+}
+
+/* ---------- quiz ---------- */
+function renderQuiz(){
+  $("#view").innerHTML=`<div class="head"><div><p class="k">A 2-minute self-assessment</p><h1>Where does your identity really live?</h1><p class="dim" style="margin:0;max-width:600px">Ten honest questions about how you handle pressure, success, criticism and rest. Finishing creates an ARISE client profile.</p></div></div>
+  <form id="qf" class="side"><div>${QS.map((q,i)=>`<div class="qq"><div class="qn">Question ${i+1}</div><p class="qt">${esc(q[0])}</p>${q[1]?`<small>${esc(q[1])}</small>`:""}
+   ${q[2].map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${CATS[j]}" ${answers[i]===CATS[j]?"checked":""}>${esc(o)}</label>`).join("")}</div>`).join("")}</div>
+   <aside class="box sticky"><h3>Client details</h3>
+    <label class="f">Name<input id="qName" autocomplete="name"></label>
+    <label class="f">Email<input id="qEmail" type="email" autocomplete="email"></label>
+    <label class="f">Program start<input id="qStart" type="date" value="${nextMonday()}"></label>
+    <div class="prog" style="margin-bottom:16px"><span id="qCount">0 of 10</span><div class="bar"><i id="qBar" style="width:0%"></i></div></div>
+    <button class="btn" style="width:100%">See the result</button><div class="err" id="qErr"></div></aside></form><div id="qRes"></div>`;
+  const f=$("#qf"),cnt=()=>{const n=Object.keys(answers).length;$("#qCount").textContent=n+" of 10";$("#qBar").style.width=n*10+"%"};
+  f.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{answers[+r.name.slice(1)]=r.value;cnt()});cnt();
+  f.onsubmit=async e=>{e.preventDefault();const name=$("#qName").value.trim(),start=$("#qStart").value;
+    if(!name)return $("#qErr").textContent="Add a name first.";
+    const miss=QS.findIndex((_,i)=>!answers[i]);if(miss>=0)return $("#qErr").textContent="Question "+(miss+1)+" still needs an answer.";
+    if(!isDate(start))return $("#qErr").textContent="Pick a start date.";
+    if(!db)return $("#qErr").textContent="Sign in so the result can be saved.";
+    const scores={achiever:0,climber:0,approval:0,selfreliant:0};Object.values(answers).forEach(a=>scores[a]++);
+    const order=CATS.slice().sort((a,b)=>scores[b]-scores[a]),type=order[0];
+    $("#qErr").textContent="";const b=f.querySelector("aside .btn");b.disabled=true;
+    try{const ref=await db.collection("clients").add({name:name.slice(0,80),email:$("#qEmail").value.trim().slice(0,120),type,scores,start,answers:QS.map((_,i)=>answers[i]),createdAt:Date.now()});
+      answers={};f.hidden=true;window.scrollTo(0,0);
+      $("#qRes").innerHTML=`<div class="box" style="max-width:680px"><p class="k">Result</p><h1>${esc(name.split(" ")[0])} is ${type==="achiever"||type==="approval"?"an":"a"} ${esc(LBL[type])}</h1>
+       ${order.map(k=>`<div class="pb ${k===type?"top":""}"><div class="l"><span>${LBL[k]}</span><span>${scores[k]*10}%</span></div><div class="bar"><i style="width:${scores[k]*10}%"></i></div></div>`).join("")}
+       <p style="margin-top:18px">12 weeks of ARISE start ${fmt(parse(start))}.</p><a class="btn" href="#a-${esc(ref.id)}">Open the client</a></div>`;
+    }catch(err){$("#qErr").textContent="Couldn't save the result. Try again.";b.disabled=false}};
+}
+
+/* ---------- data ---------- */
+let pending=false;
+function soft(){const r=route();if(r.v==="quiz"||r.v==="about"){chrome(r);return}
+  const a=document.activeElement;if(a&&($("#view").contains(a)||$("#dlg").contains(a))&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type!=="checkbox"))){pending=true;return}
+  render()}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pending){const a=document.activeElement;if(!(a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"))){pending=false;render()}}},150));
+function toggleCheck(cid,date,tid,on){if(!db)return;const id=cid+"__"+date+"__"+tid,ref=db.collection("checks").doc(id);
+  if(on){checks[id]=true;ref.set({clientId:cid,date,taskId:tid,at:Date.now()}).catch(()=>{delete checks[id];render()})}
+  else{delete checks[id];ref.delete().catch(()=>{checks[id]=true;render()})}
+  render()}
+function watch(cid){if(!db||subFor===cid)return;unsubs.forEach(u=>{try{u()}catch(e){}});subFor=cid;checks={};clientTasks=[];dayNotes={};journal=journal.filter(j=>j.clientId!==cid);
+  unsubs=[db.collection("checks").where("clientId","==",cid).onSnapshot(s=>{checks={};s.docs.forEach(d=>checks[d.id]=true);soft()},()=>{}),
+          db.collection("journal").where("clientId","==",cid).onSnapshot(s=>{journal=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{}),
+          db.collection("dayNotes").where("clientId","==",cid).onSnapshot(s=>{dayNotes={};s.docs.forEach(d=>dayNotes[d.id]=d.data());soft()},()=>{}),
+          db.collection("clientTasks").where("clientId","==",cid).onSnapshot(s=>{clientTasks=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.week&&typeof x.day==="number"&&x.text);soft()},()=>{})]}
+
+$("#modeSw").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;location.hash=b.dataset.m==="admin"?"admin":"program"});
+$("#asSel").addEventListener("change",e=>{asId=e.target.value;store.set("arise-as",asId);render()});
+addEventListener("hashchange",()=>{if(openDay)closeDialog();window.scrollTo(0,0);render()});
+$("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDialog()});
+document.addEventListener("keydown",e=>{if(!openDay)return;if(e.key==="Escape"){e.preventDefault();closeDialog();return}
+  if(e.key==="Tab"){const f=[...$("#dlg").querySelectorAll("button,input,textarea,select,a[href]")].filter(x=>!x.disabled);if(!f.length)return;
+    if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus()}}});
+
+let started=false;
+async function start(){
+  if(started)return;started=true;
+  const t=setTimeout(()=>{if(!ready){loadErr="Still connecting. Check your internet connection.";render()}},10000);
+  const {data:adm}=await sb.from("admins").select("email").limit(1);
+  isAdmin=!!(adm&&adm.length);adminChecked=true;
+  if(!isAdmin){clearTimeout(t);render();return}
+  db=makeDb(sb);render();
+  db.collection("clients").onSnapshot(s=>{clearTimeout(t);clients=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.name&&isDate(c.start));ready=true;soft()},
+    ()=>{clearTimeout(t);loadErr="Couldn't load right now.";render()});
+  db.collection("weeks").onSnapshot(s=>{weekOv={};s.docs.forEach(d=>weekOv[d.id]=d.data());soft()},()=>{});
+  db.collection("verses").onSnapshot(s=>{verseOv={};s.docs.forEach(d=>verseOv[d.id]=d.data());soft()},()=>{});
+  db.collection("taskEdits").onSnapshot(s=>{taskEdits={};s.docs.forEach(d=>taskEdits[d.id]=d.data());soft()},()=>{});
+  db.collection("tasks").onSnapshot(s=>{customTasks=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.week&&typeof x.day==="number"&&x.text);soft()},()=>{});
+}
+async function boot(){
+  const C=window.ARISE_CONFIG||{};
+  if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_ANON_KEY)){authMsg="setup";render();return}
+  sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+  const {data}=await sb.auth.getSession();session=data.session;
+  sb.auth.onAuthStateChange((ev,s)=>{const had=!!session;session=s;if(s&&!had){start()}if(!s&&had){location.reload()}render()});
+  render();if(session)start();
+}
+$("#signOut").addEventListener("click",async()=>{await sb.auth.signOut();location.hash="";location.reload()});
+boot();
+}
+</script>
+</body>
+</html>
