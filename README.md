@@ -22,7 +22,7 @@ It's a plain static site: `index.html`, `db.js` and `config.js`. There's no buil
 ### 1. Supabase (database + sign-in)
 1. Create a project at supabase.com (the free tier is fine).
 2. Go to **SQL Editor → New query**. Paste in all of `supabase/schema.sql`, change the email on the last line to the one you'll sign in with, and click **Run**.
-3. Go to **Project Settings → API** and copy the **Project URL** and the **anon public** key into `config.js`.
+3. Go to **Project Settings → API** and copy the **Project URL** and the **Publishable key** into `config.js`.
 4. After Vercel gives you a URL (step 3 below), go to **Authentication → URL Configuration**:
    - Set **Site URL** to your Vercel URL, e.g. `https://arise-portal.vercel.app`.
    - Add the same URL under **Redirect URLs**.
