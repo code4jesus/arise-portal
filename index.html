@@ -206,6 +206,7 @@ ul.q li{margin:6px 0}
 .medit input{flex:1;min-width:160px;padding:9px 10px;background:var(--deep);border:1.5px solid var(--line);border-radius:2px;font-size:16px;color:var(--cream)}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:1.5px solid var(--line)}
 .gbtn:hover{background:#fff;border-color:var(--cream)}
+.x2{border:0;background:none;color:var(--dim);font-size:14px;text-decoration:underline;padding:8px 0;min-height:40px}
 .or{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:13px;margin:18px 0}
 .or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -474,20 +475,40 @@ function render(){renderMain();if(openDay)renderDialog()}
 function renderSignIn(){
   $("#tabs").innerHTML="";$("#modeSw").hidden=true;$("#asBar").hidden=true;$("#signOut").hidden=true;
   if(authMsg==="setup")return $("#view").innerHTML=`<div class="box" style="max-width:560px;margin:0 auto"><h3>Almost there</h3><h2>Connect Supabase</h2><p>Add your Supabase project URL and anon key to <b>config.js</b>, then reload.</p></div>`;
-  const wel=location.hash==="#welcome";
-  $("#view").innerHTML=`<div class="box" style="max-width:480px;margin:5vh auto 0"><p class="k">Live Steadfast</p><h1>${wel?"Welcome to ARISE":"Sign in"}</h1>
-   <p class="dim">${wel?"Sign in with the email you gave Clay. You'll take a short identity quiz, then your 12 weeks open.":"Use the email Clay has on file for you."}</p>
-   <button class="btn gbtn" id="siGoogle" type="button" style="width:100%"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-16.6z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
-   <div class="or"><span>or</span></div>
+  const wel=location.hash==="#welcome",G=!!(window.ARISE_CONFIG||{}).GOOGLE_SIGNIN;
+  const gBtn=`<button class="btn gbtn" id="siGoogle" type="button" style="width:100%"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-16.6z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button><div class="or"><span>or</span></div>`;
+  const head=`<p class="k">Live Steadfast</p><h1>${wel?"Welcome to ARISE":"Sign in"}</h1>`;
+  if(siEmail){
+    $("#view").innerHTML=`<div class="box" style="max-width:480px;margin:5vh auto 0">${head}
+     <p class="dim">We emailed a sign-in code to <b>${esc(siEmail)}</b>. It can take a minute to arrive, so check spam too.</p>
+     <form id="codeForm"><label class="f">Code<input id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*" style="font-size:24px;letter-spacing:.3em;text-align:center" required></label>
+     <button class="btn" style="width:100%">Sign in</button></form><p class="err" id="siMsg"></p>
+     <div class="row" style="justify-content:space-between;margin-top:6px"><button class="x2" id="siBack" type="button">Use a different email</button><button class="x2" id="siResend" type="button">Send a new code</button></div></div>`;
+    const code=$("#siCode");code.focus();
+    code.oninput=()=>{code.value=code.value.replace(/\D/g,"")};
+    $("#codeForm").onsubmit=async e=>{e.preventDefault();const t=code.value.trim();if(t.length<6)return $("#siMsg").textContent="Enter the code from the email.";
+      const b=$("#codeForm .btn");b.disabled=true;$("#siMsg").className="err";$("#siMsg").textContent="";
+      const {error}=await sb.auth.verifyOtp({email:siEmail,token:t,type:"email"});
+      if(error){b.disabled=false;$("#siMsg").textContent=/expired|invalid/i.test(error.message)?"That code didn't work. Check it, or send a new one.":"Couldn't sign in: "+error.message;return}
+      siEmail=""};
+    $("#siBack").onclick=()=>{siEmail="";render()};
+    $("#siResend").onclick=async()=>{const {error}=await sb.auth.signInWithOtp({email:siEmail,options:{emailRedirectTo:location.origin+location.pathname}});
+      $("#siMsg").className=error?"err":"ok";$("#siMsg").textContent=error?(/rate|seconds/i.test(error.message)?"Wait a minute before asking for another code.":"Couldn't send: "+error.message):"New code sent."};
+    return}
+  $("#view").innerHTML=`<div class="box" style="max-width:480px;margin:5vh auto 0">${head}
+   <p class="dim">${wel?"Enter the email you gave Clay. We'll send you a code, then you'll take a short identity quiz and your 12 weeks open.":"Enter the email Clay has on file for you and we'll send you a sign-in code."}</p>
+   ${G?gBtn:""}
    <form id="siForm"><label class="f">Email<input id="siEmail" type="email" autocomplete="email" required></label>
-   <button class="btn ghost" style="width:100%">Email me a sign-in link</button></form><p class="err" id="siMsg">${esc(authMsg||"")}</p>
+   <button class="btn" style="width:100%">Email me a code</button></form><p class="err" id="siMsg">${esc(authMsg||"")}</p>
    ${wel?"":`<p class="dim" style="font-size:14px;margin:18px 0 0;text-align:center">New here? <a href="#start" style="color:var(--gold);font-weight:600">Take the identity quiz</a></p>`}</div>`;
-  $("#siGoogle").onclick=async()=>{$("#siMsg").textContent="";const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
-    if(error){$("#siMsg").className="err";$("#siMsg").textContent=/provider is not enabled|Unsupported provider/i.test(error.message)?"Google sign-in isn't switched on yet. Use the email link for now.":"Couldn't start Google sign-in: "+error.message}};
-  $("#siForm").onsubmit=async e=>{e.preventDefault();const em=$("#siEmail").value.trim();if(!em)return;const b=$("#siForm .btn");b.disabled=true;
+  if(G)$("#siGoogle").onclick=async()=>{$("#siMsg").textContent="";const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+    if(error){$("#siMsg").className="err";$("#siMsg").textContent="Couldn't start Google sign-in: "+error.message}};
+  $("#siForm").onsubmit=async e=>{e.preventDefault();const em=$("#siEmail").value.trim().toLowerCase();if(!em)return;const b=$("#siForm .btn");b.disabled=true;
     const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
-    b.disabled=false;$("#siMsg").textContent=error?"Couldn't send the link: "+error.message:"Check your inbox for the sign-in link.";$("#siMsg").className=error?"err":"ok"};
+    b.disabled=false;if(error){$("#siMsg").className="err";$("#siMsg").textContent=/rate|seconds/i.test(error.message)?"Too many codes requested. Wait a minute and try again.":"Couldn't send the code: "+error.message;return}
+    siEmail=em;render()};
 }
+let siEmail="";
 function renderMain(){
   if(route().pub){chrome(route());return renderQuiz(true)}
   if(!session)return renderSignIn();
@@ -901,7 +922,7 @@ function renderAdd(){
     const b=$("#addF .btn");b.disabled=true;
     try{const ref=await db.collection("clients").add({name:n.slice(0,80),email:em.slice(0,120),start:st,status:"active",createdAt:Date.now()});
       const link=location.origin+location.pathname+"#welcome",fn=n.split(" ")[0];
-      const msg=`Hey ${fn}, welcome to ARISE! Here's your portal: ${link}\n\nSign in with ${em}, take the short identity quiz, and your 12 weeks open. We start ${fmt(parse(st))}. Looking forward to it.`;
+      const msg=`Hey ${fn}, welcome to ARISE! Here's your portal: ${link}\n\nSign in with ${em} (you'll get a code by email), take the short identity quiz, and your 12 weeks open. We start ${fmt(parse(st))}. Looking forward to it.`;
       $("#addF").reset();$("#aStart").value=nextMonday();b.disabled=false;$("#aErr").textContent="";
       $("#inv").innerHTML=`<div class="box deep"><h3>${esc(n)} is added</h3><p class="dim" style="font-size:15px">Send him this message:</p><p class="quote" id="invMsg" style="font-size:16px;background:#FBF8F1;border:1px solid var(--line);padding:14px;border-radius:3px">${esc(msg)}</p>
         <div class="row"><button class="btn sm" id="cpI">Copy message</button><a class="btn ghost sm" href="#a-${esc(ref.id)}">Open his page</a></div></div>`;

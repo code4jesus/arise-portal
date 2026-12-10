@@ -37,7 +37,7 @@ Push this folder to a repository, e.g. `arise-portal`.
 
 ## Who can do what
 
-- **Sign-in:** Google, or an emailed sign-in link. Google needs the one-time setup below.
+- **Sign-in:** an emailed 6-digit code (the email also has a link as a backup). Google is optional: set it up below, then set `GOOGLE_SIGNIN: true` in `config.js`.
 - **Admins** (emails in the `admins` table) see and change everything.
 - **Clients** sign in with the email on their client record. Each sees the program and only his own check-offs, journal, notes, Daily Bread and the tasks he adds. He can't see your coach notes or anyone else's data.
 - **Anyone** can take the quiz at `/#start`. It saves a lead that only admins can read.
@@ -47,10 +47,18 @@ Push this folder to a repository, e.g. `arise-portal`.
 
 1. Someone takes the quiz at `/#start` and becomes a **Lead** in Admin → Clients.
 2. Admin clicks **Make client** and picks a start date. That opens his 12 weeks.
-3. He signs in with that email (Google or the email link) and lands on his program.
+3. He signs in with that email using the emailed code and lands on his program.
 4. You can also add a client directly with **Add client**.
 
-## Google sign-in setup (one time)
+## Sign-in emails
+
+The email must show the code. In Supabase go to **Authentication → Emails**, and in both the **Magic Link** and **Confirm signup** templates include `{{ .Token }}` (the code) and optionally `{{ .ConfirmationURL }}` (the link).
+
+Supabase's built-in sender is for testing only: it sends just a few emails an hour. For real clients, connect Resend (free) under **Authentication → Emails → SMTP Settings**:
+- Host `smtp.resend.com`, port `465`, username `resend`, password = a Resend API key
+- Sender email on your verified domain, e.g. `hello@livesteadfast.co`, and sender name `Live Steadfast`
+
+## Google sign-in setup (optional)
 
 1. In Google Cloud Console, create a project, then go to **APIs & Services → OAuth consent screen**, choose External, and fill in the app name and your email.
 2. Go to **Credentials → Create credentials → OAuth client ID** and pick Web application.
