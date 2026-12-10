@@ -268,6 +268,7 @@ ul.q li{margin:6px 0}
 .stat div{border-top:3px solid var(--gold);padding-top:10px}
 .stat b{display:block;font:800 34px var(--disp);line-height:1}
 .stat span{font-size:14px;color:var(--dim)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
 .qq{margin:0 0 10px}
 .qwrap{max-width:680px;margin:0 auto}
 .qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -453,12 +454,12 @@ let mode=store.get("arise-mode")||"admin",asId=store.get("arise-as")||"",sel={},
 let sb=null,session=null,authMsg="",adminChecked=false,isClient=false,rawClients=[],quizRes={},leads=[],coachNotes={},activity={},afilter=store.get("arise-afilter")||"active",subFor=null,unsubs=[],daysOpen=store.get("arise-days")!=="0",dayNotes={},openDay=null,editingTask=null,lastFocus=null;
 
 const CLIENT_TABS=[["program","My program"],["bread","Daily Bread"],["journal","Journal"],["resources","Resources"],["about","About"]];
-const ADMIN_TABS=[["admin","Clients"],["curriculum","Program"],["abread","Daily Bread"],["add","Add client"]];
+const ADMIN_TABS=[["admin","Clients"],["curriculum","Program"],["abread","Daily Bread"],["aresources","Resources"],["add","Add client"]];
 function route(){const h=location.hash.slice(1);
   if(h==="start")return{v:"start",admin:false,pub:true};
   if(h.startsWith("a-"))return{v:"aclient",id:h.slice(2),admin:true};
   if(h==="quiz")return{v:"add",admin:true};
-  if(h==="admin"||h==="add"||h==="curriculum"||h==="abread")return{v:h,admin:true};
+  if(h==="admin"||h==="add"||h==="curriculum"||h==="abread"||h==="aresources")return{v:h,admin:true};
   if(["program","bread","journal","resources","about"].includes(h))return{v:h,admin:false};
   return{v:mode==="admin"&&isAdmin?"admin":"program",admin:mode==="admin"&&isAdmin}}
 function me(){return clients.find(c=>c.id===asId)||clients[0]||null}
@@ -526,6 +527,7 @@ function renderMain(){
   if(r.v==="admin")return renderAdmin();
   if(r.v==="curriculum")return renderCurriculum();
   if(r.v==="abread")return renderBreadAdmin();
+  if(r.v==="aresources")return renderResources(null,true);
   if(r.v==="aclient"){const c=clients.find(x=>x.id===r.id);if(c)return renderAClient(c);return renderAdmin()}
   const c=me();
   if(!c)return $("#view").innerHTML=`<div class="box state"><h2>No clients yet</h2><p>Add a client to preview his view here.</p><a class="btn" href="#add">Add client</a></div>`;
@@ -696,12 +698,19 @@ function renderJournal(c,adminSide){
 }
 
 /* ---------- client: resources ---------- */
-function renderResources(c){
-  const now=curWeek(c),open=Math.max(1,now+1),AV=allVerses(),topics=["All",...new Set(AV.map(v=>v.topic))];
+const ROOT={achiever:"Identity in physical performance",climber:"Identity in career and achievement",approval:"Identity in other people's approval",selfreliant:"Identity in control and willpower"};
+function renderResources(c,admin){
+  const now=admin?12:curWeek(c),open=admin?12:Math.max(1,now+1),AV=allVerses(),topics=["All",...new Set(AV.map(v=>v.topic))];
   if(!topics.includes(filter))filter="All";
   const shown=AV.filter(v=>filter==="All"||v.topic===filter);
   const card=v=>{const lk=v.week>open;return `<div class="vc ${lk?"lk":""}"><div class="row" style="justify-content:space-between"><span class="tag o">${esc(v.topic)}</span><span class="meta">Week ${v.week}</span></div><b>${esc(v.ref)}</b>${lk?`<p>Opens with week ${v.week}, ${fmt(addDays(parse(c.start),(v.week-2)*7))}.</p>`:`<p>${esc(v.text)}</p>`}</div>`};
-  $("#view").innerHTML=`<div class="head"><div><p class="k">Resources</p><h1>The scripture behind ARISE</h1><p class="dim" style="max-width:640px;margin:0">Every verse in the program, grouped by stage, with what it means for you. New verses open as your weeks do.</p></div></div>
+  const cnt=k=>({c:clients.filter(x=>x.type===k).length,l:leads.filter(x=>!x.clientId&&x.type===k).length});
+  const types=admin?`<div class="head"><div><p class="k">Admin · Resources</p><h1>Identity types</h1><p class="dim" style="max-width:640px;margin:0">The four quiz results and the exact message each person sees. Only you see this section.</p></div></div>
+   <div class="types">${CATS.map(k=>{const n=cnt(k);return `<div class="box"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">${LBL[k]}</h2><span class="meta">${n.c} client${n.c===1?"":"s"} · ${n.l} lead${n.l===1?"":"s"}</span></div>
+     <p class="k" style="margin:8px 0 12px">${esc(ROOT[k])}</p><p style="margin:0">${esc(RESULT_COPY[k])}</p></div>`}).join("")}</div>
+   <div class="head" style="margin-top:44px"><div><p class="k">What clients see</p><h2>The scripture behind ARISE</h2></div></div>`
+   :`<div class="head"><div><p class="k">Resources</p><h1>The scripture behind ARISE</h1><p class="dim" style="max-width:640px;margin:0">Every verse in the program, grouped by stage, with what it means for you. New verses open as your weeks do.</p></div></div>`;
+  $("#view").innerHTML=`${types}
    <div class="anchors">${ANCHORS.map(a=>`<div class="box deep"><h3>Anchor verse · ${esc(a.topic)}</h3><p class="big">${esc(a.ref)}</p><p class="dim" style="margin:0">${esc(a.text)}</p></div>`).join("")}</div>
    <div class="chips" style="margin-top:30px" role="group" aria-label="Filter by topic">${topics.map(t=>`<button data-t="${esc(t)}" class="${t===filter?"on":""}">${esc(t)}</button>`).join("")}</div>
    ${STAGES.map(s=>{const vs=shown.filter(v=>s.weeks.includes(v.week));if(!vs.length)return "";
