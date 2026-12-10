@@ -268,7 +268,11 @@ ul.q li{margin:6px 0}
 .stat div{border-top:3px solid var(--gold);padding-top:10px}
 .stat b{display:block;font:800 34px var(--disp);line-height:1}
 .stat span{font-size:14px;color:var(--dim)}
-.qq{margin:0 0 30px}
+.qq{margin:0 0 10px}
+.qwrap{max-width:680px;margin:0 auto}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qnext{display:flex;justify-content:flex-end;min-height:44px}
+.qfinal{margin-top:6px}
 .qq .qn{font:800 13px var(--disp);color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
 .qq .qt{font:800 clamp(19px,2.4vw,23px)/1.3 var(--disp);letter-spacing:-.01em;margin:0 0 6px}
 .qq small{display:block;color:var(--dim);font-style:italic;margin-bottom:12px;font-size:15px}
@@ -869,21 +873,38 @@ function renderQuiz(mode,c){
   const pub=mode===true||mode==="pub",onb=mode==="onboard";
   if(pub&&quizDone){$("#view").innerHTML=quizDone;bindDone();return}
   const first=c?esc(String(c.name).split(" ")[0]):"";
-  $("#view").innerHTML=`<div class="head"><div><p class="k">${onb?"Welcome, "+first:"A 2-minute self-assessment"}</p><h1>Where does your identity really live?</h1><p class="dim" style="margin:0;max-width:620px">${onb?"Before your 12 weeks open, take this short quiz. Ten honest questions about how you handle pressure, success, criticism and rest. Clay uses your answers to shape your coaching.":"Ten honest questions about how you handle pressure, success, criticism and rest. No right answers, just an honest look at where you've been building your sense of worth."}</p></div></div>
-  <form id="qf" class="side"><div>${QS.map((q,i)=>`<div class="qq"><div class="qn">Question ${i+1}</div><p class="qt">${esc(q[0])}</p>${q[1]?`<small>${esc(q[1])}</small>`:""}
+  $("#view").innerHTML=`<div class="head" id="qHead"><div><p class="k">${onb?"Welcome, "+first:"A 2-minute self-assessment"}</p><h1>Where does your identity really live?</h1><p class="dim" style="margin:0;max-width:620px">${onb?"Before your 12 weeks open, take this short quiz. Ten honest questions about how you handle pressure, success, criticism and rest. Clay uses your answers to shape your coaching.":"Ten honest questions about how you handle pressure, success, criticism and rest. No right answers, just an honest look at where you've been building your sense of worth."}</p></div></div>
+  <form id="qf" class="qwrap"><div class="qtop"><button type="button" class="x2" id="qBack">← Back</button><span class="meta" id="qCount">Question 1 of 10</span></div>
+   <div class="bar" style="margin-bottom:26px"><i id="qBar" style="width:0%"></i></div>
+   <div>${QS.map((q,i)=>`<div class="qq" data-q="${i}" hidden><div class="qn">Question ${i+1}</div><p class="qt">${esc(q[0])}</p>${q[1]?`<small>${esc(q[1])}</small>`:""}
    ${q[2].map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${CATS[j]}" ${answers[i]===CATS[j]?"checked":""}>${esc(o)}</label>`).join("")}</div>`).join("")}</div>
-   <aside class="box sticky"><h3>${onb?"Almost there":"Your details"}</h3>
-    ${onb?`<p class="dim" style="font-size:15px">Answer all ten, then your program opens.</p>`:`<label class="f">Name<input id="qName" autocomplete="name"></label>
+   <div class="qnext"><button type="button" class="btn ghost sm" id="qNext" hidden>Next</button></div>
+   <aside class="box qfinal" hidden><h3>${onb?"That's all ten":"Last step"}</h3>
+    ${onb?`<p class="dim" style="font-size:15px">Thanks for being honest. See where you landed, then your program opens.</p>`:`<p class="dim" style="font-size:15px">Where should your results go?</p><label class="f">Name<input id="qName" autocomplete="name"></label>
     <label class="f">Email<input id="qEmail" type="email" autocomplete="email"></label>`}
-    <div class="prog" style="margin-bottom:16px"><span id="qCount">0 of 10</span><div class="bar"><i id="qBar" style="width:0%"></i></div></div>
     <button class="btn" style="width:100%">See my result</button><div class="err" id="qErr"></div></aside></form>`;
-  const f=$("#qf"),cnt=()=>{const n=Object.keys(answers).length;$("#qCount").textContent=n+" of 10";$("#qBar").style.width=n*10+"%"};
-  f.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{answers[+r.name.slice(1)]=r.value;cnt()});cnt();
+  const f=$("#qf"),N=QS.length;
+  let step=QS.findIndex((_,i)=>!answers[i]);if(step<0)step=N;
+  const show=(k,focus)=>{step=Math.max(0,Math.min(N,k));
+    f.querySelectorAll(".qq").forEach(q=>q.hidden=+q.dataset.q!==step);
+    f.querySelector(".qfinal").hidden=step!==N;
+    $("#qHead").hidden=step>0;$("#qBack").style.visibility=step>0?"visible":"hidden";
+    $("#qCount").textContent=step<N?`Question ${step+1} of ${N}`:"Done";
+    $("#qBar").style.width=(step<N?step:N)/N*100+"%";
+    $("#qNext").hidden=!(step<N&&answers[step]);
+    if(focus){window.scrollTo(0,0);const el=step<N?f.querySelector(`.qq[data-q="${step}"] .qt`):(f.querySelector("#qName")||f.querySelector(".qfinal .btn"));if(el){el.setAttribute("tabindex","-1");el.focus({preventScroll:true})}}};
+  let tm=0;
+  f.querySelectorAll(".opt").forEach(o=>o.addEventListener("click",()=>{const r=o.querySelector("input");const i=+r.name.slice(1);
+    setTimeout(()=>{if(!r.checked)return;answers[i]=r.value;clearTimeout(tm);$("#qNext").hidden=false;tm=setTimeout(()=>{if(step===i)show(i+1,true)},320)},0)}));
+  f.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{answers[+r.name.slice(1)]=r.value;$("#qNext").hidden=false});
+  $("#qNext").onclick=()=>{if(answers[step])show(step+1,true)};
+  $("#qBack").onclick=()=>{clearTimeout(tm);show(step-1,true)};
+  show(step,false);
   f.onsubmit=async e=>{e.preventDefault();
     const name=onb?c.name:$("#qName").value.trim(),email=onb?c.email:$("#qEmail").value.trim().toLowerCase();
     if(!onb){if(!name)return $("#qErr").textContent="Add your name first.";
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return $("#qErr").textContent="Add your email so Clay can follow up."}
-    const miss=QS.findIndex((_,i)=>!answers[i]);if(miss>=0)return $("#qErr").textContent="Question "+(miss+1)+" still needs an answer.";
+    const miss=QS.findIndex((_,i)=>!answers[i]);if(miss>=0){show(miss,true);return}
     if(!sb)return $("#qErr").textContent="Can't save right now. Try again in a minute.";
     const scores={achiever:0,climber:0,approval:0,selfreliant:0};Object.values(answers).forEach(a=>scores[a]++);
     const order=CATS.slice().sort((a,b)=>scores[b]-scores[a]),type=order[0],ans=QS.map((_,i)=>answers[i]);
