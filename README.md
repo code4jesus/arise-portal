@@ -37,7 +37,7 @@ Push this folder to a repository, e.g. `arise-portal`.
 
 ## Who can do what
 
-- **Sign-in:** an emailed 6-digit code (the email also has a link as a backup). Google is optional: set it up below, then set `GOOGLE_SIGNIN: true` in `config.js`.
+- **Sign-in:** an emailed sign-in code (8 digits, set under Authentication → Sign In / Providers → Email) (the email also has a link as a backup). Google is optional: set it up below, then set `GOOGLE_SIGNIN: true` in `config.js`.
 - **Admins** (emails in the `admins` table) see and change everything.
 - **Clients** sign in with the email on their client record. Each sees the program and only his own check-offs, journal, notes, Daily Bread and the tasks he adds. He can't see your coach notes or anyone else's data.
 - **Anyone** can take the quiz at `/#start`. It saves a lead that only admins can read.
