@@ -81,8 +81,32 @@ Daily non-negotiables for each client, with a habit tracker.
 
 ## Roadmap
 
-1. **Mobile:** a full, simple phone layout.
+### Open setup
+- [ ] Add `RESEND_API_KEY` under Supabase Edge Functions → Secrets, then send a test welcome email
+- [ ] Optional: Google sign-in (steps above), then `GOOGLE_SIGNIN: true`
+- [ ] Optional: custom domain such as `app.livesteadfast.co` (Vercel → Settings → Domains)
+- [ ] Booking calendar link → `BOOKING_URL` in `config.js`
 
-Other follow-ups:
-- The Biblical Declarations worksheet and the intake form still link to claude.ai pages. Move them into the portal or another public link.
-- Make the stage descriptions and "shift" lines editable on the Program page.
+### Phase 2: the daily experience
+- [ ] Today view as the home screen: today's habits from the template, then "Coach's plan for you"
+- [ ] Reflection rhythm: short daily reflection (2–3 prompts), longer reflection and worksheets weekly
+- [ ] Week 1 daily habits draft (gratitude, 5-minute guided prayer, evening heart check), then weeks 2–12
+- [ ] Answer boxes under each weekly reflection question, saved per client
+
+### Phase 3: Daily Bread content
+- [ ] Draft the 84 devotionals (12 weeks × 7), matched to each stage, in batches for review
+- [ ] Clay to send his existing devotional as the voice reference
+
+### Phase 4: mobile and polish
+- [ ] Mobile-first layout with a bottom tab bar, large tap targets, simplest screens
+- [ ] Automatic phone and desktop screenshot checks before every push
+- [ ] Biblical Declarations worksheet and intake form inside the portal (they link to claude.ai pages now)
+- [ ] Weekly data backup/export
+- [ ] Editable stage descriptions and "shift" lines on the Program page
+- [ ] Editable quiz result messages on Admin → Resources
+
+### Later
+- Alumni / membership tier: template and Daily Bread for a monthly fee, 1:1 plan as the upsell
+- Stripe payments and a landing page
+- Group Bible study calls
+- Facebook or Apple sign-in
