@@ -764,7 +764,7 @@ function renderAdmin(){
     if(!l.email)return $("#lErr").textContent="This lead has no email, so he couldn't sign in. Add him through Add client instead.";
     f.querySelector(".btn").disabled=true;
     try{const ref=await db.collection("clients").add({name:String(l.name||"").slice(0,80),email:String(l.email).toLowerCase().slice(0,120),type:l.type,scores:l.scores,answers:l.answers,start,status:"active",fromLead:l.id,createdAt:Date.now()});
-      await db.collection("leads").doc(l.id).update({clientId:ref.id,convertedAt:Date.now()});location.hash="a-"+ref.id}catch(x){$("#lErr").textContent="Couldn't make him a client. Try again.";f.querySelector(".btn").disabled=false}});
+      await db.collection("leads").doc(l.id).update({clientId:ref.id,convertedAt:Date.now()});sendWelcome(ref.id);location.hash="a-"+ref.id}catch(x){$("#lErr").textContent="Couldn't make him a client. Try again.";f.querySelector(".btn").disabled=false}});
   V.querySelectorAll("[data-dis]").forEach(b=>b.onclick=()=>{const row=b.closest(".lead");row.querySelector(".la").innerHTML=`<span style="font-size:14px">Dismiss this lead?</span><button type="button" class="btn sm" data-y>Dismiss</button><button type="button" class="btn ghost sm" data-n>Keep</button>`;
     row.querySelector("[data-n]").onclick=()=>render();row.querySelector("[data-y]").onclick=()=>db.collection("leads").doc(b.dataset.dis).delete().catch(()=>{})});
 }
@@ -787,11 +787,13 @@ function renderAClient(c){
     <label class="f">Start date<input type="date" id="fStart" value="${esc(c.start)}"></label>
     <label class="f">Coach notes (only you see these)<textarea id="fNotes" placeholder="What came up on calls, prayer requests, next steps">${esc((coachNotes[c.id]&&coachNotes[c.id].text)||c.notes||"")}</textarea></label>
     <div class="row"><button class="btn sm" id="saveC">Save</button><span class="ok" id="saveMsg"></span></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost sm" id="wSend" type="button">${c.welcomeSentAt?"Resend welcome email":"Send welcome email"}</button><span class="meta" id="wMsg">${c.welcomeSentAt?"Sent "+fmtTs(c.welcomeSentAt):"Not sent yet"}</span></div>
     <p style="font-size:14px;margin:18px 0 0"><a href="${INTAKE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600">Coaching agreement and intake form</a></p>
     <div id="delWrap" style="margin-top:18px"><button class="btn ghost sm" id="delC">Remove client</button></div></aside></div>`;
   bindWeek(c,w);bindCal(c);bindCustom(c,w);bindBreadClient(c);
   $("#asBtn").onclick=()=>{asId=c.id;store.set("arise-as",c.id);location.hash="program"};
   loadActivity();
+  $("#wSend").onclick=async()=>{const b=$("#wSend");b.disabled=true;$("#wMsg").textContent="Sending…";const r=await sendWelcome(c.id);b.disabled=false;$("#wMsg").textContent=r.ok?"Sent just now":"Didn't send. "+whyText(r.why)};
   $("#saveC").onclick=async()=>{const s=$("#fStart").value,n=$("#fName").value.trim(),em=$("#fEmail").value.trim().toLowerCase();if(!isDate(s)||!n)return $("#saveMsg").textContent="Name and start date needed";
     if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return $("#saveMsg").textContent="Check the email";
     $("#saveC").disabled=true;try{const up={name:n.slice(0,80),start:s,email:em.slice(0,120)};if(c.notes!==undefined)up.notes="";
@@ -908,6 +910,11 @@ function renderQuiz(mode,c){
     }catch(err){$("#qErr").textContent="Couldn't save the result. Try again.";b.disabled=false}};
 }
 function bindDone(){}
+async function sendWelcome(id){
+  try{const {data,error}=await sb.functions.invoke("send-welcome",{body:{clientId:id,portalUrl:location.origin+location.pathname}});
+    if(error){let m="";try{const j=await error.context.json();m=j.error||""}catch(x){}return{ok:false,why:m||error.message||"error"}}
+    return{ok:!!(data&&data.ok),why:data&&data.error}}catch(e){return{ok:false,why:"network"}}}
+const whyText=w=>w==="missing_resend_key"?"The email key isn't set up in Supabase yet.":w==="client_has_no_email"?"He has no email on file.":"Something went wrong sending it.";
 function renderAdd(){
   $("#view").innerHTML=`<div class="head"><div><p class="k">Admin</p><h1>Add a client</h1><p class="dim" style="margin:0;max-width:620px">Add him here, then send him the welcome link. He signs in with this email, takes the identity quiz, and his 12 weeks open. Already took the quiz as a lead? Use Make client under Leads instead.</p></div></div>
    <div class="two" style="margin-top:0"><form class="box" id="addF"><h3>New client</h3>
@@ -923,8 +930,12 @@ function renderAdd(){
     try{const ref=await db.collection("clients").add({name:n.slice(0,80),email:em.slice(0,120),start:st,status:"active",createdAt:Date.now()});
       const link=location.origin+location.pathname+"#welcome",fn=n.split(" ")[0];
       const msg=`Hey ${fn}, welcome to ARISE! Here's your portal: ${link}\n\nSign in with ${em} (you'll get a code by email), take the short identity quiz, and your 12 weeks open. We start ${fmt(parse(st))}. Looking forward to it.`;
-      $("#addF").reset();$("#aStart").value=nextMonday();b.disabled=false;$("#aErr").textContent="";
-      $("#inv").innerHTML=`<div class="box deep"><h3>${esc(n)} is added</h3><p class="dim" style="font-size:15px">Send him this message:</p><p class="quote" id="invMsg" style="font-size:16px;background:#FBF8F1;border:1px solid var(--line);padding:14px;border-radius:3px">${esc(msg)}</p>
+      $("#addF").reset();$("#aStart").value=nextMonday();$("#aErr").textContent="";
+      $("#inv").innerHTML=`<div class="box deep"><h3>${esc(n)} is added</h3><p>Sending his welcome email…</p></div>`;
+      const sent=await sendWelcome(ref.id);b.disabled=false;
+      if(sent.ok){$("#inv").innerHTML=`<div class="box deep"><h3>${esc(n)} is added</h3><p class="big" style="margin-bottom:8px">Welcome email sent</p><p class="dim">It went to <b>${esc(em)}</b> from hello@livesteadfast.co, with his portal link and start date. Replies come to you.</p>
+        <div class="row"><a class="btn sm" href="#a-${esc(ref.id)}">Open his page</a></div></div>`;return}
+      $("#inv").innerHTML=`<div class="box deep"><h3>${esc(n)} is added</h3><p class="err" style="margin:0 0 8px">The welcome email didn't send. ${esc(whyText(sent.why))}</p><p class="dim" style="font-size:15px">Send him this message yourself:</p><p class="quote" id="invMsg" style="font-size:16px;background:#FBF8F1;border:1px solid var(--line);padding:14px;border-radius:3px">${esc(msg)}</p>
         <div class="row"><button class="btn sm" id="cpI">Copy message</button><a class="btn ghost sm" href="#a-${esc(ref.id)}">Open his page</a></div></div>`;
       $("#cpI").onclick=async()=>{try{await navigator.clipboard.writeText(msg);$("#cpI").textContent="Copied"}catch(x){$("#cpI").textContent="Select and copy the text"}};
     }catch(x){$("#aErr").textContent="Couldn't add him. Try again.";b.disabled=false}};

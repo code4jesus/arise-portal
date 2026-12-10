@@ -58,6 +58,10 @@ Supabase's built-in sender is for testing only: it sends just a few emails an ho
 - Host `smtp.resend.com`, port `465`, username `resend`, password = a Resend API key
 - Sender email on your verified domain, e.g. `hello@livesteadfast.co`, and sender name `Live Steadfast`
 
+## Welcome emails
+
+Adding a client (or making a lead a client) emails him his portal link automatically, from `hello@livesteadfast.co` with replies going to `clay@livesteadfast.co`. This runs in the Supabase Edge Function `supabase/functions/send-welcome`, which only admins can call. It needs one secret in Supabase under **Edge Functions → Secrets**: `RESEND_API_KEY` (a Resend API key with sending access). Each client's page also has a **Send / Resend welcome email** button.
+
 ## Google sign-in setup (optional)
 
 1. In Google Cloud Console, create a project, then go to **APIs & Services → OAuth consent screen**, choose External, and fill in the app name and your email.
