@@ -269,6 +269,8 @@ ul.q li{margin:6px 0}
 .stat b{display:block;font:800 34px var(--disp);line-height:1}
 .stat span{font-size:14px;color:var(--dim)}
 .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.hdact{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+@media(max-width:600px){.hdact{align-items:flex-start}}
 .qq{margin:0 0 10px}
 .qwrap{max-width:680px;margin:0 auto}
 .qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -786,7 +788,7 @@ function renderAClient(c){
   const now=curWeek(c),w=pickWeek(c,false);
   $("#view").innerHTML=`<a href="#admin" class="dim" style="font-size:14px">← All clients</a>
    <div class="head" style="margin-top:8px"><div><h1>${esc(c.name)}</h1><div class="row"><span class="tag">${esc(LBL[c.type]||"No quiz")}</span><span class="dim">${statusOf(now,c)} · ${fmt(parse(c.start))} to ${fmt(addDays(parse(c.start),83))}</span></div></div>
-   <button class="btn ghost sm" id="asBtn">See his client view</button></div>
+   <div class="hdact"><div class="row"><button class="btn sm" id="wSend" type="button">${c.welcomeSentAt?"Resend welcome email":"Send welcome email"}</button><button class="btn ghost sm" id="asBtn">See his client view</button></div><span class="meta" id="wMsg">${c.welcomeSentAt?"Welcome email sent "+fmtTs(c.welcomeSentAt):"Welcome email not sent yet"}</span></div></div>
    ${trackHTML(c,false,w)}
    <p class="dim" style="font-size:14px;margin:10px 0 0">Admin view shows every week. Changes here are for ${esc(String(c.name).split(" ")[0])} only, unless you pick Whole program. <a href="#curriculum" style="color:var(--gold)">Edit the program for everyone</a></p>
    <div class="two">${weekBox(w,c)}<div>${daysHTML(c,w,true)}${customHTML(c,w)}</div></div>
@@ -800,13 +802,12 @@ function renderAClient(c){
     <label class="f">Start date<input type="date" id="fStart" value="${esc(c.start)}"></label>
     <label class="f">Coach notes (only you see these)<textarea id="fNotes" placeholder="What came up on calls, prayer requests, next steps">${esc((coachNotes[c.id]&&coachNotes[c.id].text)||c.notes||"")}</textarea></label>
     <div class="row"><button class="btn sm" id="saveC">Save</button><span class="ok" id="saveMsg"></span></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost sm" id="wSend" type="button">${c.welcomeSentAt?"Resend welcome email":"Send welcome email"}</button><span class="meta" id="wMsg">${c.welcomeSentAt?"Sent "+fmtTs(c.welcomeSentAt):"Not sent yet"}</span></div>
     <p style="font-size:14px;margin:18px 0 0"><a href="${INTAKE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600">Coaching agreement and intake form</a></p>
     <div id="delWrap" style="margin-top:18px"><button class="btn ghost sm" id="delC">Remove client</button></div></aside></div>`;
   bindWeek(c,w);bindCal(c);bindCustom(c,w);bindBreadClient(c);
   $("#asBtn").onclick=()=>{asId=c.id;store.set("arise-as",c.id);location.hash="program"};
   loadActivity();
-  $("#wSend").onclick=async()=>{const b=$("#wSend");b.disabled=true;$("#wMsg").textContent="Sending…";const r=await sendWelcome(c.id);b.disabled=false;$("#wMsg").textContent=r.ok?"Sent just now":"Didn't send. "+whyText(r.why)};
+  $("#wSend").onclick=async()=>{const b=$("#wSend");b.disabled=true;$("#wMsg").textContent="Sending…";const r=await sendWelcome(c.id);b.disabled=false;$("#wMsg").textContent=r.ok?"Welcome email sent just now":"Didn't send. "+whyText(r.why)};
   $("#saveC").onclick=async()=>{const s=$("#fStart").value,n=$("#fName").value.trim(),em=$("#fEmail").value.trim().toLowerCase();if(!isDate(s)||!n)return $("#saveMsg").textContent="Name and start date needed";
     if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return $("#saveMsg").textContent="Check the email";
     $("#saveC").disabled=true;try{const up={name:n.slice(0,80),start:s,email:em.slice(0,120)};if(c.notes!==undefined)up.notes="";
