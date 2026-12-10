@@ -35,11 +35,28 @@ Push this folder to a repository, e.g. `arise-portal`.
 2. Set Framework Preset to **Other**. Leave the build command empty and the output directory as the root.
 3. Click **Deploy**. From then on, every push to `main` updates the live site.
 
-## Security today
+## Who can do what
 
-- Sign-in is by emailed link (Supabase email OTP).
-- Only emails listed in the `admins` table can read or change data. Everyone else sees "Your program isn't open yet".
-- Client logins (each man seeing only his own program) are the next step. See the roadmap.
+- **Sign-in:** Google, or an emailed sign-in link. Google needs the one-time setup below.
+- **Admins** (emails in the `admins` table) see and change everything.
+- **Clients** sign in with the email on their client record. Each sees the program and only his own check-offs, journal, notes, Daily Bread and the tasks he adds. He can't see your coach notes or anyone else's data.
+- **Anyone** can take the quiz at `/#start`. It saves a lead that only admins can read.
+- Rules live in `supabase/schema.sql` and `supabase/002_client_access.sql`. Run both, in order, on a new project.
+
+## Client lifecycle
+
+1. Someone takes the quiz at `/#start` and becomes a **Lead** in Admin → Clients.
+2. Admin clicks **Make client** and picks a start date. That opens his 12 weeks.
+3. He signs in with that email (Google or the email link) and lands on his program.
+4. You can also add a client directly with **Add client**.
+
+## Google sign-in setup (one time)
+
+1. In Google Cloud Console, create a project, then go to **APIs & Services → OAuth consent screen**, choose External, and fill in the app name and your email.
+2. Go to **Credentials → Create credentials → OAuth client ID** and pick Web application.
+   - Authorized JavaScript origins: `https://arise-portal-zeta.vercel.app`
+   - Authorized redirect URIs: `https://dhnxmldmohlhldylptzd.supabase.co/auth/v1/callback`
+3. Copy the Client ID and Client secret into Supabase under **Authentication → Sign In / Providers → Google**, then turn Google on.
 
 ## Daily Bread
 
@@ -52,8 +69,7 @@ Daily non-negotiables for each client, with a habit tracker.
 
 ## Roadmap
 
-1. **Login for clients:** Google or Facebook sign-in through Supabase Auth, with each client linked to his own record and his own read and write rules.
-2. **Mobile:** a full, simple phone layout.
+1. **Mobile:** a full, simple phone layout.
 
 Other follow-ups:
 - The Biblical Declarations worksheet and the intake form still link to claude.ai pages. Move them into the portal or another public link.

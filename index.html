@@ -20,6 +20,7 @@
    LAYOUT sticky nav, then a title row, the track full width, week detail beside the day list; phone stacks */
 :root{color-scheme:dark;--deep:#14261A;--forest:#1E4526;--mid:#2C5F35;--light:#3F7A4A;--cream:#F2EBDD;--dim:#CFC5AE;--gold:#C9A961;--line:rgba(242,235,221,.16);--hatch:rgba(242,235,221,.06);--disp:'Archivo','Inter',sans-serif;--sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:80px}
 body{margin:0;background:var(--deep);color:var(--cream);font:16px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -203,6 +204,19 @@ ul.q li{margin:6px 0}
 .mtask .mact button{border:0;background:none;color:var(--dim);font-size:13px;text-decoration:underline;padding:2px 0;min-height:28px}
 .medit{display:flex;gap:8px;flex:1;flex-wrap:wrap}
 .medit input{flex:1;min-width:160px;padding:9px 10px;background:var(--deep);border:1.5px solid var(--line);border-radius:2px;font-size:16px;color:var(--cream)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:1.5px solid var(--line)}
+.gbtn:hover{background:#fff;border-color:var(--cream)}
+.or{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:13px;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.qlink{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px;padding:16px 20px}
+.lead{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1.6fr);gap:12px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.lead:first-child{border-top:0}
+.lt{display:flex;flex-direction:column;gap:2px}
+.lt b{font:800 17px var(--disp)}
+.la{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.la input{padding:8px 10px;background:var(--deep);border:1.5px solid var(--line);border-radius:2px;font-size:16px;color:var(--cream)}
+@media(max-width:760px){.lead{grid-template-columns:minmax(0,1fr)}.la{justify-content:flex-start}}
 .pb{margin-bottom:14px}
 .pb .l{display:flex;justify-content:space-between;font:700 14px var(--disp);margin-bottom:5px}
 .pb .l span:last-child{color:var(--gold)}
@@ -431,11 +445,12 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 
 let db=null,user=null,isAdmin=false,clients=[],checks={},customTasks=[],journal=[],ready=false,loadErr="";
 let mode=store.get("arise-mode")||"admin",asId=store.get("arise-as")||"",sel={},filter="All",answers={};
-let sb=null,session=null,authMsg="",adminChecked=false,subFor=null,unsubs=[],daysOpen=store.get("arise-days")!=="0",dayNotes={},openDay=null,editingTask=null,lastFocus=null;
+let sb=null,session=null,authMsg="",adminChecked=false,isClient=false,leads=[],coachNotes={},activity={},afilter=store.get("arise-afilter")||"active",subFor=null,unsubs=[],daysOpen=store.get("arise-days")!=="0",dayNotes={},openDay=null,editingTask=null,lastFocus=null;
 
 const CLIENT_TABS=[["program","My program"],["bread","Daily Bread"],["journal","Journal"],["resources","Resources"],["about","About"]];
-const ADMIN_TABS=[["admin","Clients"],["curriculum","Program"],["abread","Daily Bread"],["quiz","Identity quiz"]];
+const ADMIN_TABS=[["admin","Clients"],["curriculum","Program"],["abread","Daily Bread"],["quiz","Add client"]];
 function route(){const h=location.hash.slice(1);
+  if(h==="start")return{v:"start",admin:false,pub:true};
   if(h.startsWith("a-"))return{v:"aclient",id:h.slice(2),admin:true};
   if(h==="admin"||h==="quiz"||h==="curriculum"||h==="abread")return{v:h,admin:true};
   if(["program","bread","journal","resources","about"].includes(h))return{v:h,admin:false};
@@ -443,6 +458,7 @@ function route(){const h=location.hash.slice(1);
 function me(){return clients.find(c=>c.id===asId)||clients[0]||null}
 
 function chrome(r){
+  if(r.pub){$("#tabs").innerHTML="";$("#modeSw").hidden=true;$("#asBar").hidden=true;$("#signOut").hidden=!session;return}
   if(!isAdmin&&r.admin){location.hash="program";return}
   mode=r.admin?"admin":"client";store.set("arise-mode",mode);
   const tabs=r.admin?ADMIN_TABS:CLIENT_TABS,cur=r.v==="aclient"?"admin":r.v;
@@ -457,19 +473,25 @@ function render(){renderMain();if(openDay)renderDialog()}
 function renderSignIn(){
   $("#tabs").innerHTML="";$("#modeSw").hidden=true;$("#asBar").hidden=true;$("#signOut").hidden=true;
   if(authMsg==="setup")return $("#view").innerHTML=`<div class="box" style="max-width:560px;margin:0 auto"><h3>Almost there</h3><h2>Connect Supabase</h2><p>Add your Supabase project URL and anon key to <b>config.js</b>, then reload.</p></div>`;
-  $("#view").innerHTML=`<form class="box" id="siForm" style="max-width:480px;margin:6vh auto 0"><p class="k">Live Steadfast</p><h1>Sign in</h1>
-   <p class="dim">Enter your email and we'll send you a sign-in link.</p>
-   <label class="f">Email<input id="siEmail" type="email" autocomplete="email" required></label>
-   <button class="btn" style="width:100%">Email me a link</button><p class="err" id="siMsg">${esc(authMsg||"")}</p></form>`;
+  $("#view").innerHTML=`<div class="box" style="max-width:480px;margin:5vh auto 0"><p class="k">Live Steadfast</p><h1>Sign in</h1>
+   <p class="dim">Use the email Clay has on file for you.</p>
+   <button class="btn gbtn" id="siGoogle" type="button" style="width:100%"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-16.6z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+   <div class="or"><span>or</span></div>
+   <form id="siForm"><label class="f">Email<input id="siEmail" type="email" autocomplete="email" required></label>
+   <button class="btn ghost" style="width:100%">Email me a sign-in link</button></form><p class="err" id="siMsg">${esc(authMsg||"")}</p>
+   <p class="dim" style="font-size:14px;margin:18px 0 0;text-align:center">New here? <a href="#start" style="color:var(--gold);font-weight:600">Take the identity quiz</a></p></div>`;
+  $("#siGoogle").onclick=async()=>{$("#siMsg").textContent="";const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+    if(error){$("#siMsg").className="err";$("#siMsg").textContent=/provider is not enabled|Unsupported provider/i.test(error.message)?"Google sign-in isn't switched on yet. Use the email link for now.":"Couldn't start Google sign-in: "+error.message}};
   $("#siForm").onsubmit=async e=>{e.preventDefault();const em=$("#siEmail").value.trim();if(!em)return;const b=$("#siForm .btn");b.disabled=true;
     const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
     b.disabled=false;$("#siMsg").textContent=error?"Couldn't send the link: "+error.message:"Check your inbox for the sign-in link.";$("#siMsg").className=error?"err":"ok"};
 }
 function renderMain(){
+  if(route().pub){chrome(route());return renderQuiz(true)}
   if(!session)return renderSignIn();
   if(!adminChecked){$("#tabs").innerHTML="";$("#modeSw").hidden=true;return $("#view").innerHTML=`<div class="state">Loading…</div>`}
-  if(!isAdmin){chrome({v:"about",admin:false});$("#tabs").innerHTML="";$("#modeSw").hidden=true;$("#signOut").hidden=false;
-    return $("#view").innerHTML=`<div class="box" style="max-width:560px;margin:0 auto"><h3>Signed in</h3><h2>Your program isn't open yet</h2><p>Clay will set up your account. You're signed in as ${esc(session.user.email||"")}.</p></div>`}
+  if(!isAdmin&&!isClient){$("#tabs").innerHTML="";$("#modeSw").hidden=true;$("#asBar").hidden=true;$("#signOut").hidden=false;
+    return $("#view").innerHTML=`<div class="box" style="max-width:560px;margin:0 auto"><h3>Signed in</h3><h2>Your program isn't open yet</h2><p>You're signed in as <b>${esc(session.user.email||"")}</b>. Once Clay opens your 12 weeks, they'll show up here on this email.</p><p class="dim" style="margin:0">Signed in with a different email than the one you gave Clay? Sign out and use that one.</p></div>`}
   const r=route();chrome(r);$("#signOut").hidden=false;
   if(r.v==="quiz")return renderQuiz();
   if(r.v==="about")return renderAbout();
@@ -685,16 +707,42 @@ function renderAbout(){
 /* ---------- admin ---------- */
 function weekStats(c){const now=curWeek(c);if(now<1||now>12)return{done:0,all:0};const w=now,wStart=addDays(parse(c.start),(w-1)*7);let done=0,all=0;
   tasksFor(w,c).forEach(t=>{all++;if(checks[c.id+"__"+key(addDays(wStart,t.day))+"__"+t.id])done++});return{done,all}}
+const ago=t=>{if(!t)return"Never";const m=Math.round((Date.now()-t)/6e4);if(m<60)return m<2?"Just now":m+" min ago";const h=Math.round(m/60);if(h<24)return h+" hr ago";const d=Math.round(h/24);return d===1?"Yesterday":d<30?d+" days ago":fmtTs(t)};
+let actAt=0;
+async function loadActivity(){if(!sb||Date.now()-actAt<30000)return;actAt=Date.now();try{const {data}=await sb.rpc("client_activity");activity={};(data||[]).forEach(r=>activity[r.client_id]=new Date(r.last_at).getTime());if(route().v==="admin")soft()}catch(e){}}
+const stOf=c=>{const w=curWeek(c);return w===0?"soon":w>12?"grad":"active"};
+const quizLink=()=>location.origin+location.pathname+"#start";
 function renderAdmin(){
+  loadActivity();
   const list=clients.slice().sort((a,b)=>String(a.start).localeCompare(String(b.start)));
-  const active=list.filter(c=>{const w=curWeek(c);return w>=1&&w<=12}).length;
-  const jcount=id=>journal.filter(j=>j.clientId===id).length;
-  $("#view").innerHTML=`<div class="head"><div><p class="k">Admin</p><h1>Your clients</h1><p class="dim" style="margin:0;max-width:600px">Everyone who takes the identity quiz lands here with his result. Open a client to see his progress, journal and notes.</p></div><a class="btn" href="#quiz">Add through the quiz</a></div>
-   <div class="stat"><div><b>${list.length}</b><span>Clients</span></div><div><b>${active}</b><span>In their 12 weeks</span></div><div><b>${list.filter(c=>curWeek(c)===0).length}</b><span>Starting soon</span></div><div><b>${list.filter(c=>curWeek(c)>12).length}</b><span>Graduated</span></div></div>
-   ${list.length?`<div class="box" style="padding:8px 12px"><table class="list"><thead><tr><th>Client</th><th>Type</th><th>Status</th><th class="hm">Started</th><th class="n hm">Journal</th></tr></thead><tbody>
-   ${list.map(c=>`<tr class="r" data-go="${esc(c.id)}" tabindex="0"><td class="nm">${esc(c.name)}</td><td><span class="tag o">${esc(LBL[c.type]||"No quiz")}</span></td><td>${statusOf(curWeek(c),c)}</td><td class="hm">${fmt(parse(c.start))}</td><td class="n hm">${jcount(c.id)}</td></tr>`).join("")}</tbody></table></div>`
-   :`<div class="box state"><h2>No clients yet</h2><p>When someone finishes the quiz, he shows up here.</p><a class="btn" href="#quiz">Take the quiz yourself to try it</a></div>`}`;
-  $("#view").querySelectorAll("[data-go]").forEach(r=>{const go=()=>location.hash="a-"+r.dataset.go;r.onclick=go;r.onkeydown=e=>{if(e.key==="Enter")go()}});
+  const openLeads=leads.filter(l=>!l.clientId).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const counts={leads:openLeads.length,active:list.filter(c=>stOf(c)==="active").length,soon:list.filter(c=>stOf(c)==="soon").length,grad:list.filter(c=>stOf(c)==="grad").length,all:list.length};
+  const F=[["leads","Leads"],["active","Active"],["soon","Starting soon"],["grad","Graduated"],["all","All clients"]];
+  const f=afilter in counts?afilter:"active",shown=f==="all"?list:list.filter(c=>stOf(c)===f);
+  const quiet=c=>stOf(c)==="active"&&(!activity[c.id]||Date.now()-activity[c.id]>3*864e5);
+  const clientTable=shown.length?`<div class="box" style="padding:8px 12px"><table class="list"><thead><tr><th>Client</th><th>Type</th><th>Status</th><th class="hm">Last active</th><th class="hm">Started</th></tr></thead><tbody>
+   ${shown.map(c=>`<tr class="r" data-go="${esc(c.id)}" tabindex="0"><td class="nm">${esc(c.name)}${c.email?"":`<span class="meta" style="display:block;font:500 13px var(--sans);color:#A63D26">No email, so he can't sign in</span>`}</td><td><span class="tag o">${esc(LBL[c.type]||"No quiz")}</span></td><td>${statusOf(curWeek(c),c)}</td><td class="hm" style="${quiet(c)?"color:#A63D26;font-weight:600":""}">${ago(activity[c.id])}</td><td class="hm">${fmt(parse(c.start))}</td></tr>`).join("")}</tbody></table></div>`
+   :`<div class="box state"><h2>Nobody here yet</h2><p>${f==="active"?"No one is in his 12 weeks right now.":"Nothing in this list yet."}</p></div>`;
+  const leadTable=openLeads.length?`<div class="box" style="padding:8px 16px">${openLeads.map(l=>`<div class="lead" data-lead="${esc(l.id)}"><div class="lt"><b>${esc(l.name||"No name")}</b><span class="dim" style="overflow-wrap:anywhere">${esc(l.email||"No email")}</span><span class="meta">Took the quiz ${l.createdAt?fmtTs(l.createdAt):""}</span></div>
+     <span class="tag o">${esc(LBL[l.type]||"")}</span>
+     <form class="la" data-mk="${esc(l.id)}"><label class="sr" for="ls-${esc(l.id)}">Start date</label><input type="date" id="ls-${esc(l.id)}" value="${nextMonday()}"><button class="btn sm">Make client</button><button type="button" class="btn ghost sm" data-dis="${esc(l.id)}">Dismiss</button></form></div>`).join("")}</div>`
+   :`<div class="box state"><h2>No new leads</h2><p>Share the quiz link. Everyone who finishes it shows up here.</p></div>`;
+  $("#view").innerHTML=`<div class="head"><div><p class="k">Admin</p><h1>Your clients</h1><p class="dim" style="margin:0;max-width:620px">Quiz takers land in Leads. Make one a client to open his 12 weeks, and he can sign in with that email.</p></div><a class="btn" href="#quiz">Add client</a></div>
+   <div class="box qlink"><div><h3 style="margin:0 0 4px">Quiz link</h3><span class="dim" style="font-size:15px;overflow-wrap:anywhere">${esc(quizLink())}</span></div><button class="btn sm" id="cpQ">Copy link</button></div>
+   <div class="chips" role="group" aria-label="Show">${F.map(([k,l])=>`<button data-af="${k}" class="${k===f?"on":""}">${l} · ${counts[k]}</button>`).join("")}</div>
+   ${f==="leads"?leadTable:clientTable}<p class="err" id="lErr"></p>`;
+  const V=$("#view");
+  V.querySelectorAll("[data-af]").forEach(b=>b.onclick=()=>{afilter=b.dataset.af;store.set("arise-afilter",afilter);render()});
+  V.querySelectorAll("[data-go]").forEach(r=>{const go=()=>location.hash="a-"+r.dataset.go;r.onclick=go;r.onkeydown=e=>{if(e.key==="Enter")go()}});
+  $("#cpQ").onclick=async()=>{try{await navigator.clipboard.writeText(quizLink());$("#cpQ").textContent="Copied"}catch(e){$("#cpQ").textContent="Select and copy the link"}};
+  V.querySelectorAll("[data-mk]").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const l=leads.find(x=>x.id===f.dataset.mk),start=f.querySelector("input").value;
+    if(!l||!isDate(start))return $("#lErr").textContent="Pick a start date.";
+    if(!l.email)return $("#lErr").textContent="This lead has no email, so he couldn't sign in. Add him through Add client instead.";
+    f.querySelector(".btn").disabled=true;
+    try{const ref=await db.collection("clients").add({name:String(l.name||"").slice(0,80),email:String(l.email).toLowerCase().slice(0,120),type:l.type,scores:l.scores,answers:l.answers,start,status:"active",fromLead:l.id,createdAt:Date.now()});
+      await db.collection("leads").doc(l.id).update({clientId:ref.id,convertedAt:Date.now()});location.hash="a-"+ref.id}catch(x){$("#lErr").textContent="Couldn't make him a client. Try again.";f.querySelector(".btn").disabled=false}});
+  V.querySelectorAll("[data-dis]").forEach(b=>b.onclick=()=>{const row=b.closest(".lead");row.querySelector(".la").innerHTML=`<span style="font-size:14px">Dismiss this lead?</span><button type="button" class="btn sm" data-y>Dismiss</button><button type="button" class="btn ghost sm" data-n>Keep</button>`;
+    row.querySelector("[data-n]").onclick=()=>render();row.querySelector("[data-y]").onclick=()=>db.collection("leads").doc(b.dataset.dis).delete().catch(()=>{})});
 }
 function renderAClient(c){
   watch(c.id);
@@ -708,18 +756,22 @@ function renderAClient(c){
    ${calHTML(c,false)}
    ${breadClientHTML(c)}
    <div class="side" style="margin-top:22px"><div><h2 style="margin-top:12px">Journal</h2>${renderJournal(c,true)}</div>
-   <aside class="box sticky"><h3>Quiz result</h3>${scoresHTML(c)}${c.email?`<p class="dim" style="font-size:14px;overflow-wrap:anywhere">${esc(c.email)}</p>`:""}
+   <aside class="box sticky"><h3>Quiz result</h3>${scoresHTML(c)}<p class="meta" style="margin:0">Last active: ${ago(activity[c.id])}</p>
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
     <label class="f">Name<input id="fName" value="${esc(c.name)}"></label>
+    <label class="f">Sign-in email<input type="email" id="fEmail" value="${esc(c.email||"")}" placeholder="He signs in with this"></label>
     <label class="f">Start date<input type="date" id="fStart" value="${esc(c.start)}"></label>
-    <label class="f">Coach notes<textarea id="fNotes" placeholder="What came up on calls, prayer requests, next steps">${esc(c.notes||"")}</textarea></label>
+    <label class="f">Coach notes (only you see these)<textarea id="fNotes" placeholder="What came up on calls, prayer requests, next steps">${esc((coachNotes[c.id]&&coachNotes[c.id].text)||c.notes||"")}</textarea></label>
     <div class="row"><button class="btn sm" id="saveC">Save</button><span class="ok" id="saveMsg"></span></div>
     <p style="font-size:14px;margin:18px 0 0"><a href="${INTAKE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600">Coaching agreement and intake form</a></p>
     <div id="delWrap" style="margin-top:18px"><button class="btn ghost sm" id="delC">Remove client</button></div></aside></div>`;
   bindWeek(c,w);bindCal(c);bindCustom(c,w);bindBreadClient(c);
   $("#asBtn").onclick=()=>{asId=c.id;store.set("arise-as",c.id);location.hash="program"};
-  $("#saveC").onclick=async()=>{const s=$("#fStart").value,n=$("#fName").value.trim();if(!isDate(s)||!n)return $("#saveMsg").textContent="Name and start date needed";
-    $("#saveC").disabled=true;try{await db.collection("clients").doc(c.id).update({name:n.slice(0,80),start:s,notes:$("#fNotes").value.slice(0,5000)});$("#saveMsg").textContent="Saved"}catch(e){$("#saveMsg").textContent="Couldn't save"}$("#saveC").disabled=false};
+  loadActivity();
+  $("#saveC").onclick=async()=>{const s=$("#fStart").value,n=$("#fName").value.trim(),em=$("#fEmail").value.trim().toLowerCase();if(!isDate(s)||!n)return $("#saveMsg").textContent="Name and start date needed";
+    if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return $("#saveMsg").textContent="Check the email";
+    $("#saveC").disabled=true;try{const up={name:n.slice(0,80),start:s,email:em.slice(0,120)};if(c.notes!==undefined)up.notes="";
+      await db.collection("clients").doc(c.id).update(up);await db.collection("coachNotes").doc(c.id).set({clientId:c.id,text:$("#fNotes").value.slice(0,5000),updatedAt:Date.now()});document.activeElement&&document.activeElement.blur();$("#saveMsg").textContent="Saved"}catch(e){$("#saveMsg").textContent="Couldn't save"}$("#saveC").disabled=false};
   $("#delC").onclick=()=>{$("#delWrap").innerHTML=`<p style="font-size:14px">Remove ${esc(c.name)}? His check-offs and journal stay stored but won't show.</p><div class="row"><button class="btn sm" id="delY">Remove</button><button class="btn ghost sm" id="delN">Keep</button></div>`;
     $("#delN").onclick=()=>render();$("#delY").onclick=async()=>{try{await db.collection("clients").doc(c.id).delete();location.hash="admin"}catch(e){}}};
 }
@@ -787,33 +839,50 @@ function renderCurriculum(){
 }
 
 /* ---------- quiz ---------- */
-function renderQuiz(){
-  $("#view").innerHTML=`<div class="head"><div><p class="k">A 2-minute self-assessment</p><h1>Where does your identity really live?</h1><p class="dim" style="margin:0;max-width:600px">Ten honest questions about how you handle pressure, success, criticism and rest. Finishing creates an ARISE client profile.</p></div></div>
+function renderQuiz(pub){
+  if(pub&&quizDone){$("#view").innerHTML=quizDone;return}
+  $("#view").innerHTML=`<div class="head"><div><p class="k">A 2-minute self-assessment</p><h1>Where does your identity really live?</h1><p class="dim" style="margin:0;max-width:600px">${pub?"Ten honest questions about how you handle pressure, success, criticism and rest. No right answers, just an honest look at where you've been building your sense of worth.":"Fill this in with a new client, or have him take it with you. It creates his client record."}</p></div></div>
   <form id="qf" class="side"><div>${QS.map((q,i)=>`<div class="qq"><div class="qn">Question ${i+1}</div><p class="qt">${esc(q[0])}</p>${q[1]?`<small>${esc(q[1])}</small>`:""}
    ${q[2].map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${CATS[j]}" ${answers[i]===CATS[j]?"checked":""}>${esc(o)}</label>`).join("")}</div>`).join("")}</div>
-   <aside class="box sticky"><h3>Client details</h3>
+   <aside class="box sticky"><h3>${pub?"Your details":"Client details"}</h3>
     <label class="f">Name<input id="qName" autocomplete="name"></label>
     <label class="f">Email<input id="qEmail" type="email" autocomplete="email"></label>
-    <label class="f">Program start<input id="qStart" type="date" value="${nextMonday()}"></label>
+    ${pub?"":`<label class="f">Program start<input id="qStart" type="date" value="${nextMonday()}"></label>`}
     <div class="prog" style="margin-bottom:16px"><span id="qCount">0 of 10</span><div class="bar"><i id="qBar" style="width:0%"></i></div></div>
-    <button class="btn" style="width:100%">See the result</button><div class="err" id="qErr"></div></aside></form><div id="qRes"></div>`;
+    <button class="btn" style="width:100%">See ${pub?"my":"the"} result</button><div class="err" id="qErr"></div></aside></form><div id="qRes"></div>`;
   const f=$("#qf"),cnt=()=>{const n=Object.keys(answers).length;$("#qCount").textContent=n+" of 10";$("#qBar").style.width=n*10+"%"};
   f.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{answers[+r.name.slice(1)]=r.value;cnt()});cnt();
-  f.onsubmit=async e=>{e.preventDefault();const name=$("#qName").value.trim(),start=$("#qStart").value;
+  f.onsubmit=async e=>{e.preventDefault();const name=$("#qName").value.trim(),email=$("#qEmail").value.trim().toLowerCase(),start=pub?"":$("#qStart").value;
     if(!name)return $("#qErr").textContent="Add a name first.";
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return $("#qErr").textContent="Add an email"+(pub?" so Clay can follow up.":" so he can sign in.");
     const miss=QS.findIndex((_,i)=>!answers[i]);if(miss>=0)return $("#qErr").textContent="Question "+(miss+1)+" still needs an answer.";
-    if(!isDate(start))return $("#qErr").textContent="Pick a start date.";
-    if(!db)return $("#qErr").textContent="Sign in so the result can be saved.";
+    if(!pub&&!isDate(start))return $("#qErr").textContent="Pick a start date.";
+    if(!sb)return $("#qErr").textContent="Can't save right now. Try again in a minute.";
     const scores={achiever:0,climber:0,approval:0,selfreliant:0};Object.values(answers).forEach(a=>scores[a]++);
-    const order=CATS.slice().sort((a,b)=>scores[b]-scores[a]),type=order[0];
+    const order=CATS.slice().sort((a,b)=>scores[b]-scores[a]),type=order[0],ans=QS.map((_,i)=>answers[i]);
     $("#qErr").textContent="";const b=f.querySelector("aside .btn");b.disabled=true;
-    try{const ref=await db.collection("clients").add({name:name.slice(0,80),email:$("#qEmail").value.trim().slice(0,120),type,scores,start,answers:QS.map((_,i)=>answers[i]),createdAt:Date.now()});
+    const bars=order.map(k=>`<div class="pb ${k===type?"top":""}"><div class="l"><span>${LBL[k]}</span><span>${scores[k]*10}%</span></div><div class="bar"><i style="width:${scores[k]*10}%"></i></div></div>`).join("");
+    const an=type==="achiever"||type==="approval"?"an":"a";
+    try{
+      if(pub){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+        const {error}=await sb.from("docs").insert({collection:"leads",id,data:{name:name.slice(0,80),email:email.slice(0,120),type,scores,answers:ans,createdAt:Date.now()}});
+        if(error)throw error;answers={};window.scrollTo(0,0);
+        quizDone=`<div class="box" style="max-width:680px;margin:0 auto"><p class="k">Your result</p><h1>You're ${an} ${esc(LBL[type])}</h1>${bars}
+         <p style="margin-top:18px">${esc(RESULT_COPY[type]||"")}</p>
+         <p class="dim">Thanks, ${esc(name.split(" ")[0])}. Clay will reach out at ${esc(email)} about what this means for you and how ARISE could help.</p>
+         <p class="dim" style="margin:0">Already working with Clay? <a href="#program" style="color:var(--gold);font-weight:600">Sign in</a> with this email.</p></div>`;
+        $("#view").innerHTML=quizDone;return}
+      const ref=await db.collection("clients").add({name:name.slice(0,80),email:email.slice(0,120),type,scores,start,status:"active",answers:ans,createdAt:Date.now()});
       answers={};f.hidden=true;window.scrollTo(0,0);
-      $("#qRes").innerHTML=`<div class="box" style="max-width:680px"><p class="k">Result</p><h1>${esc(name.split(" ")[0])} is ${type==="achiever"||type==="approval"?"an":"a"} ${esc(LBL[type])}</h1>
-       ${order.map(k=>`<div class="pb ${k===type?"top":""}"><div class="l"><span>${LBL[k]}</span><span>${scores[k]*10}%</span></div><div class="bar"><i style="width:${scores[k]*10}%"></i></div></div>`).join("")}
-       <p style="margin-top:18px">12 weeks of ARISE start ${fmt(parse(start))}.</p><a class="btn" href="#a-${esc(ref.id)}">Open the client</a></div>`;
+      $("#qRes").innerHTML=`<div class="box" style="max-width:680px"><p class="k">Result</p><h1>${esc(name.split(" ")[0])} is ${an} ${esc(LBL[type])}</h1>${bars}
+       <p style="margin-top:18px">12 weeks of ARISE start ${fmt(parse(start))}. He signs in with ${esc(email)}.</p><a class="btn" href="#a-${esc(ref.id)}">Open the client</a></div>`;
     }catch(err){$("#qErr").textContent="Couldn't save the result. Try again.";b.disabled=false}};
 }
+let quizDone="";
+const RESULT_COPY={achiever:"Your sense of worth tends to ride on your last performance: the lift, the game, the productive day. When it goes well you feel like enough for a moment, and then the goalpost moves.",
+ climber:"Your sense of worth tends to ride on progress you can point to: the promotion, the title, being one of the go-to people. There's always a next rung, so it never quite settles.",
+ approval:"Your sense of worth tends to ride on what other people think of you. A good word lifts you and a hard one sticks for days, so you're always reading the room.",
+ selfreliant:"Your sense of worth tends to ride on handling everything yourself. Needing help feels like weakness, so you carry it alone, including with God."};
 
 /* ---------- daily bread ---------- */
 // Every client: Devotional (Mon-Sat) or Church (Sunday), plus Gratitude. Then the
@@ -1001,7 +1070,7 @@ function renderBreadAdmin(){
 
 /* ---------- data ---------- */
 let pending=false;
-function soft(){const r=route();if(r.v==="quiz"||r.v==="about"){chrome(r);return}
+function soft(){const r=route();if(r.v==="quiz"||r.v==="about"||r.pub){chrome(r);return}
   const a=document.activeElement;if(a&&($("#view").contains(a)||$("#dlg").contains(a))&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&a.type!=="checkbox"))){pending=true;return}
   render()}
 document.addEventListener("focusout",()=>setTimeout(()=>{if(pending){const a=document.activeElement;if(!(a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"))){pending=false;render()}}},150));
@@ -1029,11 +1098,12 @@ async function start(){
   if(started)return;started=true;
   const t=setTimeout(()=>{if(!ready){loadErr="Still connecting. Check your internet connection.";render()}},10000);
   const {data:adm}=await sb.from("admins").select("email").limit(1);
-  isAdmin=!!(adm&&adm.length);adminChecked=true;
-  if(!isAdmin){clearTimeout(t);render();return}
-  db=makeDb(sb);render();
-  db.collection("clients").onSnapshot(s=>{clearTimeout(t);clients=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.name&&isDate(c.start));ready=true;soft()},
-    ()=>{clearTimeout(t);loadErr="Couldn't load right now.";render()});
+  isAdmin=!!(adm&&adm.length);
+  db=makeDb(sb);
+  db.collection("clients").onSnapshot(s=>{clearTimeout(t);clients=s.docs.map(d=>({id:d.id,...d.data()})).filter(c=>c.name&&isDate(c.start)&&c.status!=="archived");
+      if(!isAdmin){isClient=clients.length>0;if(isClient){asId=clients[0].id;mode="client"}}
+      adminChecked=true;ready=true;render()},
+    ()=>{clearTimeout(t);adminChecked=true;loadErr="Couldn't load right now.";render()});
   db.collection("weeks").onSnapshot(s=>{weekOv={};s.docs.forEach(d=>weekOv[d.id]=d.data());soft()},()=>{});
   db.collection("verses").onSnapshot(s=>{verseOv={};s.docs.forEach(d=>verseOv[d.id]=d.data());soft()},()=>{});
   db.collection("taskEdits").onSnapshot(s=>{taskEdits={};s.docs.forEach(d=>taskEdits[d.id]=d.data());soft()},()=>{});
@@ -1041,12 +1111,16 @@ async function start(){
   db.collection("devos").onSnapshot(s=>{devos={};s.docs.forEach(d=>devos[d.id]=d.data());soft()},()=>{});
   db.collection("breadCfg").onSnapshot(s=>{breadCfg={};s.docs.forEach(d=>breadCfg[d.id]=d.data());soft()},()=>{});
   db.collection("tasks").onSnapshot(s=>{customTasks=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.week&&typeof x.day==="number"&&x.text);soft()},()=>{});
+  if(isAdmin){
+    db.collection("leads").onSnapshot(s=>{leads=s.docs.map(d=>({id:d.id,...d.data()}));soft()},()=>{});
+    db.collection("coachNotes").onSnapshot(s=>{coachNotes={};s.docs.forEach(d=>coachNotes[d.id]=d.data());soft()},()=>{});
+  }
 }
 async function boot(){
   const C=window.ARISE_CONFIG||{};
   if(!window.supabase||!C.SUPABASE_URL||/YOUR-/.test(C.SUPABASE_URL+C.SUPABASE_ANON_KEY)){authMsg="setup";render();return}
   sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
-  const {data}=await sb.auth.getSession();session=data.session;
+  render();const {data}=await sb.auth.getSession();session=data.session;
   sb.auth.onAuthStateChange((ev,s)=>{const had=!!session;session=s;if(s&&!had){start()}if(!s&&had){location.reload()}render()});
   render();if(session)start();
 }
