@@ -66,7 +66,7 @@ Adding a client (or making a lead a client) emails him his portal link automatic
 
 1. In Google Cloud Console, create a project, then go to **APIs & Services → OAuth consent screen**, choose External, and fill in the app name and your email.
 2. Go to **Credentials → Create credentials → OAuth client ID** and pick Web application.
-   - Authorized JavaScript origins: `https://arise-portal-zeta.vercel.app`
+   - Authorized JavaScript origins: `https://livesteadfast.vercel.app`
    - Authorized redirect URIs: `https://dhnxmldmohlhldylptzd.supabase.co/auth/v1/callback`
 3. Copy the Client ID and Client secret into Supabase under **Authentication → Sign In / Providers → Google**, then turn Google on.
 
