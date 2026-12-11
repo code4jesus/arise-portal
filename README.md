@@ -40,12 +40,12 @@ Push this folder to a repository, e.g. `arise-portal`.
 - **Sign-in:** an emailed sign-in code (8 digits, set under Authentication → Sign In / Providers → Email) (the email also has a link as a backup). Google is optional: set it up below, then set `GOOGLE_SIGNIN: true` in `config.js`.
 - **Admins** (emails in the `admins` table) see and change everything.
 - **Clients** sign in with the email on their client record. Each sees the program and only his own check-offs, journal, notes, Daily Bread and the tasks he adds. He can't see your coach notes or anyone else's data.
-- **Anyone** can take the quiz at `/#start`. It saves a lead that only admins can read.
+- **Anyone** can take the quiz at `/quiz` (or `/#start`). It saves a lead that only admins can read.
 - Rules live in `supabase/schema.sql` and `supabase/002_client_access.sql`. Run both, in order, on a new project.
 
 ## Client lifecycle
 
-1. Someone takes the quiz at `/#start` and becomes a **Lead** in Admin → Clients.
+1. Someone takes the quiz at `/quiz` and becomes a **Lead** in Admin → Clients.
 2. Admin clicks **Make client** and picks a start date. That opens his 12 weeks.
 3. He signs in with that email using the emailed code and lands on his program.
 4. You can also add a client directly with **Add client**.

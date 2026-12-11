@@ -7,8 +7,8 @@
 <meta name="description" content="Live Steadfast: the ARISE 12-week coaching portal.">
 <meta name="theme-color" content="#14261A">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
-<script src="db.js"></script>
+<script src="/config.js"></script>
+<script src="/db.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -458,7 +458,7 @@ let sb=null,session=null,authMsg="",adminChecked=false,isClient=false,rawClients
 const CLIENT_TABS=[["program","My program"],["bread","Daily Bread"],["journal","Journal"],["resources","Resources"],["about","About"]];
 const ADMIN_TABS=[["admin","Clients"],["curriculum","Program"],["abread","Daily Bread"],["aresources","Resources"],["add","Add client"]];
 function route(){const h=location.hash.slice(1);
-  if(h==="start")return{v:"start",admin:false,pub:true};
+  if(h==="start"||(!h&&/^\/quiz\/?$/i.test(location.pathname)))return{v:"start",admin:false,pub:true};
   if(h.startsWith("a-"))return{v:"aclient",id:h.slice(2),admin:true};
   if(h==="quiz")return{v:"add",admin:true};
   if(h==="admin"||h==="add"||h==="curriculum"||h==="abread"||h==="aresources")return{v:h,admin:true};
@@ -499,7 +499,7 @@ function renderSignIn(){
       if(error){b.disabled=false;$("#siMsg").textContent=/expired|invalid/i.test(error.message)?"That code didn't work. Check it, or send a new one.":"Couldn't sign in: "+error.message;return}
       siEmail=""};
     $("#siBack").onclick=()=>{siEmail="";render()};
-    $("#siResend").onclick=async()=>{const {error}=await sb.auth.signInWithOtp({email:siEmail,options:{emailRedirectTo:location.origin+location.pathname}});
+    $("#siResend").onclick=async()=>{const {error}=await sb.auth.signInWithOtp({email:siEmail,options:{emailRedirectTo:location.origin+"/"}});
       $("#siMsg").className=error?"err":"ok";$("#siMsg").textContent=error?(/rate|seconds/i.test(error.message)?"Wait a minute before asking for another code.":"Couldn't send: "+error.message):"New code sent."};
     return}
   $("#view").innerHTML=`<div class="box" style="max-width:480px;margin:5vh auto 0">${head}
@@ -508,10 +508,10 @@ function renderSignIn(){
    <form id="siForm"><label class="f">Email<input id="siEmail" type="email" autocomplete="email" required></label>
    <button class="btn" style="width:100%">Email me a code</button></form><p class="err" id="siMsg">${esc(authMsg||"")}</p>
    ${wel?"":`<p class="dim" style="font-size:14px;margin:18px 0 0;text-align:center">New here? <a href="#start" style="color:var(--gold);font-weight:600">Take the identity quiz</a></p>`}</div>`;
-  if(G)$("#siGoogle").onclick=async()=>{$("#siMsg").textContent="";const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+  if(G)$("#siGoogle").onclick=async()=>{$("#siMsg").textContent="";const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/"}});
     if(error){$("#siMsg").className="err";$("#siMsg").textContent="Couldn't start Google sign-in: "+error.message}};
   $("#siForm").onsubmit=async e=>{e.preventDefault();const em=$("#siEmail").value.trim().toLowerCase();if(!em)return;const b=$("#siForm .btn");b.disabled=true;
-    const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
+    const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+"/"}});
     b.disabled=false;if(error){$("#siMsg").className="err";$("#siMsg").textContent=/rate|seconds/i.test(error.message)?"Too many codes requested. Wait a minute and try again.":"Couldn't send the code: "+error.message;return}
     siEmail=em;render()};
 }
@@ -750,7 +750,7 @@ const ago=t=>{if(!t)return"Never";const m=Math.round((Date.now()-t)/6e4);if(m<60
 let actAt=0;
 async function loadActivity(){if(!sb||Date.now()-actAt<30000)return;actAt=Date.now();try{const {data}=await sb.rpc("client_activity");activity={};(data||[]).forEach(r=>activity[r.client_id]=new Date(r.last_at).getTime());if(route().v==="admin")soft()}catch(e){}}
 const stOf=c=>{const w=curWeek(c);return w===0?"soon":w>12?"grad":"active"};
-const quizLink=()=>location.origin+location.pathname+"#start";
+const quizLink=()=>location.origin+"/quiz";
 function renderAdmin(){
   loadActivity();
   const list=clients.slice().sort((a,b)=>String(a.start).localeCompare(String(b.start)));
@@ -942,7 +942,7 @@ function renderQuiz(mode,c){
 }
 function bindDone(){}
 async function sendWelcome(id){
-  try{const {data,error}=await sb.functions.invoke("send-welcome",{body:{clientId:id,portalUrl:location.origin+location.pathname}});
+  try{const {data,error}=await sb.functions.invoke("send-welcome",{body:{clientId:id,portalUrl:location.origin+"/"}});
     if(error){let m="";try{const j=await error.context.json();m=j.error||""}catch(x){}return{ok:false,why:m||error.message||"error"}}
     return{ok:!!(data&&data.ok),why:data&&data.error}}catch(e){return{ok:false,why:"network"}}}
 const whyText=w=>w==="missing_resend_key"?"The email key isn't set up in Supabase yet.":w==="client_has_no_email"?"He has no email on file.":"Something went wrong sending it.";
@@ -959,7 +959,7 @@ function renderAdd(){
     if(rawClients.some(c=>String(c.email||"").toLowerCase()===em))return $("#aErr").textContent="A client with that email already exists.";
     const b=$("#addF .btn");b.disabled=true;
     try{const ref=await db.collection("clients").add({name:n.slice(0,80),email:em.slice(0,120),start:st,status:"active",createdAt:Date.now()});
-      const link=location.origin+location.pathname+"#welcome",fn=n.split(" ")[0];
+      const link=location.origin+"/#welcome",fn=n.split(" ")[0];
       const msg=`Hey ${fn}, welcome to ARISE! Here's your portal: ${link}\n\nSign in with ${em} (you'll get a code by email), take the short identity quiz, and your 12 weeks open. We start ${fmt(parse(st))}. Looking forward to it.`;
       $("#addF").reset();$("#aStart").value=nextMonday();$("#aErr").textContent="";
       $("#inv").innerHTML=`<div class="box deep"><h3>${esc(n)} is added</h3><p>Sending his welcome email…</p></div>`;
