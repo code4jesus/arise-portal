@@ -82,16 +82,17 @@ Daily non-negotiables for each client, with a habit tracker.
 ## Roadmap
 
 ### Open setup
-- [ ] Add `RESEND_API_KEY` under Supabase Edge Functions → Secrets, then send a test welcome email
+- [x] Add `RESEND_API_KEY` under Supabase Edge Functions → Secrets, then send a test welcome email
 - [ ] Optional: Google sign-in (steps above), then `GOOGLE_SIGNIN: true`
 - [ ] Optional: custom domain such as `app.livesteadfast.co` (Vercel → Settings → Domains)
 - [ ] Booking calendar link → `BOOKING_URL` in `config.js`
 
 ### Phase 2: the daily experience
-- [ ] Today view as the home screen: today's habits from the template, then "Coach's plan for you"
-- [ ] Reflection rhythm: short daily reflection (2–3 prompts), longer reflection and worksheets weekly
-- [ ] Week 1 daily habits draft (gratitude, 5-minute guided prayer, evening heart check), then weeks 2–12
-- [ ] Answer boxes under each weekly reflection question, saved per client
+- [x] Today view as the home screen: Daily Bread, today's program tasks, "Coach's plan for you" (only when Clay assigned something), this week
+- [x] Reflection rhythm: one nightly question under Gratitude (editable in Admin → Daily Bread); weekly reflection and worksheets once a week
+- [x] Week 1 draft (program tasks trimmed to: weekly call, weekly reflection, Before/After, Declarations)
+- [ ] Weeks 2–12 reflection questions review
+- [x] Answer boxes under each weekly reflection question, saved per client, visible to Clay
 
 ### Phase 3: Daily Bread content
 - [ ] Draft the 84 devotionals (12 weeks × 7), matched to each stage, in batches for review

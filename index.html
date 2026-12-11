@@ -51,7 +51,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .as select{background:var(--forest);border:1.5px solid var(--line);border-radius:2px;padding:8px 10px;font-size:16px;color:var(--cream)}
 </style>
 <nav class="navbar pad"><div class="wrap">
-  <a class="mark" href="#program">Live <span>Steadfast</span></a>
+  <a class="mark" href="#today">Live <span>Steadfast</span></a>
   <div class="tabs" id="tabs"></div>
   <div class="mode" id="modeSw" role="group" aria-label="View"><button data-m="client">Client</button><button data-m="admin">Admin</button></div>
   <button class="btn ghost sm" id="signOut" hidden>Sign out</button>
@@ -271,6 +271,17 @@ ul.q li{margin:6px 0}
 .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
 .hdact{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 @media(max-width:600px){.hdact{align-items:flex-start}}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.tcol{display:flex;flex-direction:column;gap:22px}
+.tdevo{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.tweek{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--cream)}
+.tweek b{font:800 22px/1.15 var(--disp);text-transform:uppercase;letter-spacing:-.01em}
+.tweek:hover{border-color:var(--gold)}
+.wq{display:block;margin:0 0 16px}
+.wqq{display:block;font-weight:600;margin:0 0 6px}
+.wq textarea{display:block;width:100%;padding:12px 14px;font:16px/1.55 var(--sans);background:var(--deep);border:1.5px solid var(--line);border-radius:2px;color:var(--cream);resize:vertical}
+.wq textarea:focus{outline:none;border-color:var(--gold)}
 .qq{margin:0 0 10px}
 .qwrap{max-width:680px;margin:0 auto}
 .qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -381,7 +392,7 @@ const VERSES=[
  {id:"1pet41",ref:"1 Peter 4:1",week:11,topic:"Discipline",text:"Why training and doing hard things physically helps us grow closer to God. Chosen physical suffering is a spiritual discipline, not just a fitness habit."},
  {id:"mt724",ref:"Matthew 7:24–27",week:12,topic:"Foundation",text:"The man who hears Jesus' words and puts them into practice built his house on the rock. The storms came, and it didn't fall."}];
 const WEEKS=[
- {t:"Where does it hurt?",f:"We start with your story. What's your vehicle: sport, career, money, approval? Where have you been chasing a feeling that fades?",v:["job"],q:["What did you think would finally make you feel like enough? Did it?","If your sport, title, or income disappeared tomorrow, who would you be?"]},
+ {t:"Where does it hurt?",f:"We start with your story. What's your vehicle: sport, career, money, approval? Where have you been chasing a feeling that fades? This week isn't about fixing anything yet. It's about being honest about where you've been building your worth.",v:["job"],q:["What did you think would finally make you feel like enough? Did it?","When did you last feel like you were enough, and what had just happened?","If your sport, title, or income disappeared tomorrow, who would you be?"]},
  {t:"The moving goalpost",f:"We look at specific moments where you hit the goal and felt empty. You name what you've really been chasing.",v:["job"],q:["When you lose, fail, or rest, how do you feel about yourself?","Name one win that felt hollow right after you hit it."]},
  {t:"The God-shaped hole",f:"The core truth: your identity is in Christ, not your performance.",v:["eph289"],q:["Do you believe God's view of you changes based on how you perform?"]},
  {t:"Made anew",f:"You were made new on purpose, for a purpose. Your ambition is a gift to steward, not something to suppress.",v:["eph210","jas417"],q:["What good works might God have prepared for you that your ambition could serve?","What's one thing you already know you should be doing but haven't?"]},
@@ -410,13 +421,12 @@ function WK(w){const d=WEEKS[w-1],o=weekOv["w"+w];if(!o)return d;
 const stageOf=w=>STAGES.find(s=>s.weeks.includes(w));
 const DAYN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 function baseTasks(w,withHidden){
-  const W=WK(w),out=[["call",0,"Weekly call with Clay (45 min)"]];
-  if(w===1)out.push(["before",1,"Write your Before reflection in the Journal","#journal"]);
-  W.v.map(vby).filter(Boolean).forEach((v,i)=>out.push(["v"+i,Math.min(1+i*2,5)+(w===1?1:0),"Read and pray through "+v.ref]));
-  W.q.forEach((q,i)=>out.push(["q"+i,i?5:3,"Journal: "+q]));
-  if(w===4)out.push(["decl",4,"Complete your Biblical Declarations worksheet",DECL]);
-  if(w>4)out.push(["decl",6,"Speak your Biblical Declarations",DECL]);
-  if(w===12)out.push(["after",4,"Write your After reflection in the Journal","#journal"]);
+  const out=[["call",0,"Weekly call with Clay (45 min)"]];
+  if(w===1)out.push(["before",1,"Write your Before reflection","#journal"]);
+  if(w===4)out.push(["decl",3,"Fill out your Biblical Declarations worksheet",DECL]);
+  if(w>4)out.push(["decl",2,"Read your Biblical Declarations out loud",DECL]);
+  out.push(["wr",5,"Weekly reflection: answer this week's questions","#program"]);
+  if(w===12)out.push(["after",4,"Write your After reflection","#journal"]);
   return out.map(([id,d,text,link])=>{const tid="b"+w+"-"+id,e=taskEdits[tid]||{};
     return{id:tid,day:has(e,"day")?Math.min(6,Math.max(0,+e.day)):Math.min(d,6),text:has(e,"text")?String(e.text):text,link:has(e,"link")?String(e.link):link,base:true,scope:"program",hiddenAll:!!e.hidden,edited:!!taskEdits[tid]}})
     .filter(t=>withHidden||!t.hiddenAll);
@@ -455,20 +465,20 @@ let db=null,user=null,isAdmin=false,clients=[],checks={},customTasks=[],journal=
 let mode=store.get("arise-mode")||"admin",asId=store.get("arise-as")||"",sel={},filter="All",answers={};
 let sb=null,session=null,authMsg="",adminChecked=false,isClient=false,rawClients=[],quizRes={},leads=[],coachNotes={},activity={},afilter=store.get("arise-afilter")||"active",subFor=null,unsubs=[],daysOpen=store.get("arise-days")!=="0",dayNotes={},openDay=null,editingTask=null,lastFocus=null;
 
-const CLIENT_TABS=[["program","My program"],["bread","Daily Bread"],["journal","Journal"],["resources","Resources"],["about","About"]];
+const CLIENT_TABS=[["today","Today"],["program","My program"],["bread","Daily Bread"],["journal","Journal"],["resources","Resources"],["about","About"]];
 const ADMIN_TABS=[["admin","Clients"],["curriculum","Program"],["abread","Daily Bread"],["aresources","Resources"],["add","Add client"]];
 function route(){const h=location.hash.slice(1);
   if(h==="start"||(!h&&/^\/quiz\/?$/i.test(location.pathname)))return{v:"start",admin:false,pub:true};
   if(h.startsWith("a-"))return{v:"aclient",id:h.slice(2),admin:true};
   if(h==="quiz")return{v:"add",admin:true};
   if(h==="admin"||h==="add"||h==="curriculum"||h==="abread"||h==="aresources")return{v:h,admin:true};
-  if(["program","bread","journal","resources","about"].includes(h))return{v:h,admin:false};
-  return{v:mode==="admin"&&isAdmin?"admin":"program",admin:mode==="admin"&&isAdmin}}
+  if(["today","program","bread","journal","resources","about"].includes(h))return{v:h,admin:false};
+  return{v:mode==="admin"&&isAdmin?"admin":"today",admin:mode==="admin"&&isAdmin}}
 function me(){return clients.find(c=>c.id===asId)||clients[0]||null}
 
 function chrome(r){
   if(r.pub){$("#tabs").innerHTML="";$("#modeSw").hidden=true;$("#asBar").hidden=true;$("#signOut").hidden=!session;return}
-  if(!isAdmin&&r.admin){location.hash="program";return}
+  if(!isAdmin&&r.admin){location.hash="today";return}
   mode=r.admin?"admin":"client";store.set("arise-mode",mode);
   const tabs=r.admin?ADMIN_TABS:CLIENT_TABS,cur=r.v==="aclient"?"admin":r.v;
   $("#tabs").innerHTML=tabs.map(([h,l])=>`<a href="#${h}" class="${cur===h?"on":""}">${l}</a>`).join("");
@@ -537,6 +547,7 @@ function renderMain(){
   watch(c.id);
   if(r.v==="journal")return renderJournal(c,false);
   if(r.v==="bread")return renderBread(c);
+  if(r.v==="today")return renderToday(c);
   if(r.v==="resources")return renderResources(c);
   renderProgram(c,false);
 }
@@ -555,7 +566,20 @@ function weekBox(w,c){const W=WK(w),S=stageOf(w),cu=(c&&c.custom&&c.custom[w])||
    <h2>${esc(W.t)}</h2><p>${esc(W.f)}</p><p class="shift">“${esc(S.shift)}”</p>
    ${cu.note?`<div class="box deep" style="padding:16px 18px;margin:4px 0 6px"><h3 style="margin-bottom:6px">A note from Clay</h3><p style="margin:0;white-space:pre-wrap">${esc(cu.note)}</p></div>`:""}
    <h3 style="margin-top:22px">Scripture</h3>${W.v.map(vby).filter(Boolean).map(v=>{return `<div class="verse"><b>${esc(v.ref)}</b> <span class="tag o" style="margin-left:6px">${esc(v.topic)}</span><p>${esc(v.text)}</p></div>`}).join("")}
-   <h3 style="margin-top:22px">Reflection</h3><ul class="q">${W.q.concat(xq).map(q=>`<li>${esc(q)}</li>`).join("")}</ul></div>`}
+   ${reflectHTML(w,c,W.q.concat(xq))}</div>`}
+const wqOf=(c,w)=>c?journal.find(j=>j.id===c.id+"__wq"+w)||null:null;
+function reflectHTML(w,c,qs){
+  const e=wqOf(c,w),ans=(e&&Array.isArray(e.ans))?e.ans:[],adm=route().admin,open=!adm&&c&&curWeek(c)>=w-1;
+  if(adm)return `<h3 style="margin-top:22px">Weekly reflection</h3>${qs.map((q,i)=>`<div class="wq"><p class="wqq">${esc(q)}</p>${ans[i]?`<p class="quote" style="font-size:16px">${esc(ans[i])}</p>`:`<p class="dim" style="font-size:15px;margin:0">Not answered yet</p>`}</div>`).join("")}${e&&e.updatedAt?`<p class="meta">Last saved ${fmtTs(e.updatedAt)}</p>`:""}`;
+  if(!open)return `<h3 style="margin-top:22px">Weekly reflection</h3><ul class="q">${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`;
+  return `<form id="wqForm" data-w="${w}"><h3 style="margin-top:22px">Weekly reflection</h3><p class="dim" style="font-size:15px">Answer these once this week, whenever you have 10 quiet minutes. Clay reads them before your call.</p>
+   ${qs.map((q,i)=>`<label class="wq"><span class="wqq">${esc(q)}</span><textarea data-wq="${i}" style="min-height:90px">${esc(ans[i]||"")}</textarea></label>`).join("")}
+   <div class="row"><button class="btn sm">Save answers</button><span class="ok" id="wqMsg">${e&&e.updatedAt?"Saved "+fmtTs(e.updatedAt):""}</span></div></form>`}
+function bindReflect(c){const f=$("#wqForm");if(!f)return;f.onsubmit=async ev=>{ev.preventDefault();if(!db)return;const w=+f.dataset.w;
+  const ans=[...f.querySelectorAll("[data-wq]")].map(t=>t.value.trim().slice(0,4000));const b=f.querySelector(".btn");b.disabled=true;
+  const doc={clientId:c.id,kind:"weekq",week:w,ans,updatedAt:Date.now()};
+  try{await db.collection("journal").doc(c.id+"__wq"+w).set(doc);const i=journal.findIndex(j=>j.id===c.id+"__wq"+w);if(i>=0)journal[i]={id:c.id+"__wq"+w,...doc};else journal.push({id:c.id+"__wq"+w,...doc});
+    document.activeElement&&document.activeElement.blur();$("#wqMsg").textContent="Saved"}catch(x){$("#wqMsg").textContent="Couldn't save. Try again."}b.disabled=false}}
 function tasksFor(w,c,withHidden){const hid=(c&&Array.isArray(c.hidden))?c.hidden:[];
   return baseTasks(w).concat(customTasks.filter(t=>t.week===w).map(t=>({...t,scope:"program"})),c?clientTasks.filter(t=>t.clientId===c.id&&t.week===w).map(t=>({...t,scope:"client"})):[])
     .map(t=>({...t,hiddenFor:hid.includes(t.id)})).filter(t=>withHidden||!t.hiddenFor)}
@@ -662,7 +686,31 @@ function renderProgram(c){
    <p class="dim" style="font-size:14px;margin:10px 0 0">Each week opens a week before it starts. Finished weeks stay open to look back on.</p>
    <div class="two">${weekBox(w,c)}${daysHTML(c,w,false)}</div>
    ${calHTML(c,true)}`;
-  bindWeek(c,w);bindCal(c);bindBreadChecks(c);
+  bindWeek(c,w);bindCal(c);bindBreadChecks(c);bindReflect(c);
+}
+
+/* ---------- client: today ---------- */
+function renderToday(c){
+  watch(c.id);
+  const t=today(),now=curWeek(c),first=String(c.name).split(" ")[0],hr=new Date().getHours(),hi=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+  const started=now>=1&&now<=12,w=Math.min(12,Math.max(1,now||1)),S=stageOf(w),W=WK(w),d=Math.round((parse(t)-addDays(parse(c.start),(w-1)*7))/864e5);
+  const ts=started?tasksFor(w,c).filter(x=>x.day===d):[],prog=ts.filter(x=>x.scope!=="client"||x.by==="client"),coach=ts.filter(x=>x.scope==="client"&&x.by!=="client");
+  const row=x=>{const ck=!!checks[c.id+"__"+t+"__"+x.id];return `<label class="task ${ck?"ck":""}"><input type="checkbox" data-ck="${esc(x.id)}" data-date="${t}" ${ck?"checked":""}><span>${esc(x.text)}${safeLink(x.link)?` · <a href="${esc(x.link)}"${x.link[0]==="#"?"":' target="_blank" rel="noopener"'}>Open</a>`:""}</span></label>`};
+  const D=started&&!isSun(t)?devoFor(c,t):null,e=bEntry(c,t),its=started?dayItems(c,t):[],dn=its.filter(x=>isDone(e,x)).length;
+  const wq=wqOf(c,w),qs=W.q.length+((c.custom&&c.custom[w]&&Array.isArray(c.custom[w].q))?c.custom[w].q.length:0),qa=wq&&Array.isArray(wq.ans)?wq.ans.filter(Boolean).length:0;
+  $("#view").innerHTML=`<div class="head"><div><p class="k">${started?`Week ${w} · ${S.k} ${S.name} · Day ${pIdx(c,t)+1} of 84`:now===0?"Your program starts "+fmt(parse(c.start)):"Living steadfast"}</p><h1>${hi}, ${esc(first)}</h1></div></div>
+   ${!started?`<div class="box deep" style="max-width:720px"><p style="margin:0">${now===0?`Your 12 weeks start <b>${fmt(parse(c.start))}</b>. Until then, look around: your <a href="#program" style="color:var(--gold)">program</a>, the <a href="#resources" style="color:var(--gold)">scripture</a>, and a <a href="#bread" style="color:var(--gold)">preview of Daily Bread</a>.`:`You finished ARISE. Your weeks, journal and Daily Bread are all still here to look back on.`}</p></div>`:`
+   <div class="tgrid">
+    <div class="box"><div class="bh"><h3>Daily Bread</h3><span class="prog">${dn} of ${its.length}<span class="bar" style="display:block;width:90px"><i style="width:${its.length?Math.round(dn/its.length*100):0}%"></i></span></span></div>
+     <div class="blist">${checklistHTML(c,t,false)}</div>
+     ${D?`<div class="tdevo"><span class="meta">Today's devotional</span><p class="big" style="margin:4px 0">${esc(D.ref||W.t)}</p><a class="btn sm" href="#bread">Read and journal</a></div>`:isSun(t)?`<div class="tdevo"><span class="meta">Sunday</span><p style="margin:4px 0 10px">Go to church, then answer a few questions about it.</p><a class="btn sm" href="#bread">Open</a></div>`:""}</div>
+    <div class="tcol">
+     ${prog.length?`<div class="box"><h3>Today</h3>${prog.map(row).join("")}</div>`:""}
+     ${coach.length?`<div class="box deep"><h3>Coach's plan for you</h3>${coach.map(row).join("")}</div>`:""}
+     <a class="box tweek" href="#program"><span class="k" style="margin:0">This week</span><b>${esc(W.t)}</b><span class="dim" style="font-size:15px">“${esc(S.shift)}”</span><span class="meta">${qa?`Weekly reflection: ${qa} of ${qs} answered`:"Weekly reflection not started"} · Open week ${w} →</span></a>
+    </div></div>`}`;
+  bindBreadChecks(c);
+  $("#view").querySelectorAll("[data-ck]").forEach(i=>i.onchange=()=>toggleCheck(c.id,i.dataset.date,i.dataset.ck,i.checked));
 }
 
 /* ---------- client: journal ---------- */
@@ -805,7 +853,7 @@ function renderAClient(c){
     <p style="font-size:14px;margin:18px 0 0"><a href="${INTAKE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600">Coaching agreement and intake form</a></p>
     <div id="delWrap" style="margin-top:18px"><button class="btn ghost sm" id="delC">Remove client</button></div></aside></div>`;
   bindWeek(c,w);bindCal(c);bindCustom(c,w);bindBreadClient(c);
-  $("#asBtn").onclick=()=>{asId=c.id;store.set("arise-as",c.id);location.hash="program"};
+  $("#asBtn").onclick=()=>{asId=c.id;store.set("arise-as",c.id);location.hash="today"};
   loadActivity();
   $("#wSend").onclick=async()=>{const b=$("#wSend");b.disabled=true;$("#wMsg").textContent="Sending…";const r=await sendWelcome(c.id);b.disabled=false;$("#wMsg").textContent=r.ok?"Welcome email sent just now":"Didn't send. "+whyText(r.why)};
   $("#saveC").onclick=async()=>{const s=$("#fStart").value,n=$("#fName").value.trim(),em=$("#fEmail").value.trim().toLowerCase();if(!isDate(s)||!n)return $("#saveMsg").textContent="Name and start date needed";
@@ -926,7 +974,7 @@ function renderQuiz(mode,c){
         quizRes[c.id]={clientId:c.id,type,scores,answers:ans};mergeClients();
         $("#view").innerHTML=`<div class="box" id="holdV" style="max-width:680px;margin:0 auto"><p class="k">Your result</p><h1>You're ${an}${esc(LBL[type])}</h1>${bars}
           <p style="margin-top:18px">${esc(RESULT_COPY[type]||"")}</p><p class="dim">Clay will walk through this with you on your first call.</p><a class="btn" href="#program" id="goProg">Open my 12 weeks</a></div>`;
-        $("#goProg").onclick=e=>{e.preventDefault();$("#view").innerHTML="";if(location.hash==="#program")render();else location.hash="program"};return}
+        $("#goProg").onclick=e=>{e.preventDefault();$("#view").innerHTML="";if(location.hash==="#today")render();else location.hash="today"};return}
       const id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
       const {error}=await sb.from("docs").insert({collection:"leads",id,data:{name:name.slice(0,80),email:email.slice(0,120),type,scores,answers:ans,createdAt:Date.now()}});
       if(error)throw error;answers={};window.scrollTo(0,0);
@@ -981,7 +1029,7 @@ const RESULT_COPY={achiever:"Your sense of worth tends to ride on your last perf
 // Every client: Devotional (Mon-Sat) or Church (Sunday), plus Gratitude. Then the
 // program-wide extras (Water, Movement, anything added in Admin > Daily Bread),
 // minus any switched off for him, plus items added just for him.
-const DEVO={id:"devo",label:"Devotional",hint:"Today's scripture, then journal"},GRAT={id:"grat",label:"Gratitude",hint:"Three things you're grateful for"},CHURCH={id:"church",label:"Church",hint:"Go, then reflect on what you heard"};
+const DEVO={id:"devo",label:"Devotional",hint:"Today's scripture, then journal"},GRAT={id:"grat",label:"Gratitude",hint:"Three things you're grateful for, and one honest question"},CHURCH={id:"church",label:"Church",hint:"Go, then reflect on what you heard"};
 const BREAD0=[{id:"water",label:"Water",hint:"Drink at least 100 oz today"},{id:"move",label:"Movement",hint:"30 minutes: a run, a walk, a lift, anything"}];
 const SUN_Q0=["What's one thing you took away from church today?","What did today's message show you about who God is, or who you are in Him?","How will you live that out this week?"];
 const SUN_NO0="No church today. Where did you meet God anyway, and what's your plan for next Sunday?";
@@ -991,6 +1039,8 @@ const pIdx=(c,k)=>Math.round((parse(k)-parse(c.start))/864e5);
 const bgw=ref=>"https://www.biblegateway.com/passage/?search="+encodeURIComponent(ref)+"&version=ESV";
 const sunQ=()=>{const s=breadCfg.sunday||{};return Array.isArray(s.q)&&s.q.length?s.q.map(String):SUN_Q0};
 const sunNo=()=>{const s=breadCfg.sunday||{};return s.no?String(s.no):SUN_NO0};
+const NIGHT_Q0="Where did I look for my worth today?";
+const nightQ=()=>{const s=breadCfg.night||{};return s.q?String(s.q):NIGHT_Q0};
 function breadDefaults(){const out=[];
   BREAD0.forEach(b=>{const o=breadOv[b.id];if(o&&o.deleted)return;out.push(o?{...b,label:has(o,"label")?String(o.label):b.label,hint:has(o,"hint")?String(o.hint):b.hint,edited:true}:b)});
   Object.entries(breadOv).forEach(([id,o])=>{if(!BREAD0.some(b=>b.id===id)&&!o.deleted&&o.label)out.push({id,label:String(o.label),hint:String(o.hint||""),since:o.since,custom:true,at:o.at||0})});
@@ -1058,6 +1108,7 @@ function renderBread(c){
    :`<div class="box"><h3>Devotional</h3><p class="dim" style="margin:0">No devotional is scheduled for this day. Read a chapter you're in and journal on it.</p></div>`;
   const gratCard=`<form class="box" id="bGrat"><div class="bh"><h3>Gratitude</h3>${isDone(e,GRAT)?`<span class="tag">Done</span>`:""}</div><p class="jq">Three things you're grateful for today</p>
      ${[0,1,2].map(j=>`<input class="bf" data-bf="g${j}" aria-label="Grateful for, ${j+1}" placeholder="${j+1}." value="${esc(fv("g"+j,(e.grat||[])[j]))}" style="margin-bottom:8px">`).join("")}
+     <label class="bq" style="margin-top:12px"><span>${esc(nightQ())}</span><textarea class="bf" data-bf="nq" style="min-height:70px">${esc(fv("nq",e.night))}</textarea></label>
      <div class="row" style="margin-top:6px"><button class="btn sm" ${can?"":"disabled"}>Save and mark done</button>${flash("grat")}</div></form>`;
   $("#view").innerHTML=`<div class="head"><div><p class="k">Daily Bread</p><h1>Your non-negotiables</h1><p class="dim" style="margin:0;max-width:640px">A few small things, every day. Do them first thing in the morning or before bed. Check each one off and watch your consistency build.</p></div></div>
    ${t<c.start?`<div class="box deep" style="margin-bottom:22px"><p style="margin:0">Your Daily Bread starts ${fmt(parse(c.start))}, the first day of your program. Here's a look at day one.</p></div>`:""}
@@ -1080,7 +1131,7 @@ function bindBread(c,k){const V=$("#view"),dk=c.id+"__"+k+"__";
   const fD=$("#bDevo");if(fD)fD.onsubmit=ev=>{ev.preventDefault();const n=fD.querySelectorAll("textarea").length;
     go("devo",{ans:[...Array(n)].map((_,j)=>val("a"+j).slice(0,4000)),done:done("devo",true)},["a"])};
   const fG=$("#bGrat");if(fG)fG.onsubmit=ev=>{ev.preventDefault();const g=[0,1,2].map(j=>val("g"+j).slice(0,300));
-    go("grat",{grat:g,done:done("grat",g.some(Boolean)||!!(bEntry(c,k).done||{}).grat)},["g"])};
+    go("grat",{grat:g,night:val("nq").slice(0,2000),done:done("grat",g.some(Boolean)||!!(bEntry(c,k).done||{}).grat)},["g","nq"])};
   const fC=$("#bChurch");if(fC){
     fC.querySelectorAll("[data-yn]").forEach(b=>b.onclick=()=>{if(!db||k>today())return;saveBread(c,k,{church:b.dataset.yn}).catch(()=>{bFlash="err";render()})});
     fC.onsubmit=ev=>{ev.preventDefault();const e=bEntry(c,k);
@@ -1128,6 +1179,9 @@ function renderBreadAdmin(){
      <label class="f">If he went: questions, one per line<textarea id="bSQ" style="min-height:130px">${esc(sunQ().join("\n"))}</textarea></label>
      <label class="f">If he didn't go<textarea id="bSN" style="min-height:80px">${esc(sunNo())}</textarea></label>
      <div class="row"><button class="btn sm">Save Sunday questions</button>${S.q||S.no?`<button type="button" class="btn ghost sm" id="bSR">Original</button>`:""}<span class="ok" id="bSMsg"></span></div></form>
+    <form class="box" id="bNight" style="margin-top:18px"><h3>Nightly question</h3><p class="dim" style="font-size:15px">Asked every day under Gratitude. Same question each night, so he can see his answers change.</p>
+     <label class="f">Question<input id="bNQ" value="${esc(nightQ())}" maxlength="200"></label>
+     <div class="row"><button class="btn sm">Save question</button>${(breadCfg.night||{}).q?`<button type="button" class="btn ghost sm" id="bNR">Original</button>`:""}<span class="ok" id="bNMsg"></span></div></form>
    </div>
    <form class="box" id="bDevoF" style="margin-top:22px"><div class="head" style="margin-bottom:14px"><div><h3 style="margin:0 0 6px">Devotionals</h3><p class="dim" style="margin:0;font-size:15px">One per program day, Monday to Saturday. A gold underline means it's written. Days you haven't written fall back to that week's scripture and a reflection question.</p></div></div>
     <div class="wchips" role="group" aria-label="Week" style="margin-bottom:12px">${WEEKS.map((_,i)=>{const n=[0,1,2,3,4,5].filter(dd=>has1(i+1,dd)).length;return `<button type="button" data-abw="${i+1}" class="${i+1===w?"on":""} ${n?"ed2":""}" aria-label="Week ${i+1}, ${n} of 6 written">${i+1}</button>`}).join("")}</div>
@@ -1154,6 +1208,9 @@ function renderBreadAdmin(){
   $("#bSun").onsubmit=async e=>{e.preventDefault();if(!db)return;const q=$("#bSQ").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,8).map(x=>x.slice(0,300));
     try{await db.collection("breadCfg").doc("sunday").set({q,no:$("#bSN").value.trim().slice(0,400),updatedAt:Date.now()});blur();$("#bSMsg").textContent="Saved"}catch(x){$("#bSMsg").textContent="Couldn't save"}};
   const sr=$("#bSR");if(sr)sr.onclick=()=>db&&db.collection("breadCfg").doc("sunday").delete().catch(()=>{});
+  $("#bNight").onsubmit=async e=>{e.preventDefault();if(!db)return;const q=$("#bNQ").value.trim().slice(0,200);if(!q)return;
+    try{await db.collection("breadCfg").doc("night").set({q,updatedAt:Date.now()});blur();$("#bNMsg").textContent="Saved"}catch(x){$("#bNMsg").textContent="Couldn't save"}};
+  const nr=$("#bNR");if(nr)nr.onclick=()=>db&&db.collection("breadCfg").doc("night").delete().catch(()=>{});
   $("#bDevoF").onsubmit=async e=>{e.preventDefault();if(!db)return;const r=$("#bdR").value.trim(),b=$("#bdB").value.trim();
     if(!r&&!b)return $("#bdMsg").textContent="Add a scripture or a devotional first.";
     const q=$("#bdQ").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,6).map(x=>x.slice(0,300));
@@ -1178,7 +1235,7 @@ function watch(cid){if(!db||subFor===cid)return;unsubs.forEach(u=>{try{u()}catch
           db.collection("clientTasks").where("clientId","==",cid).onSnapshot(s=>{clientTasks=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.week&&typeof x.day==="number"&&x.text);soft()},()=>{}),
           db.collection("bread").where("clientId","==",cid).onSnapshot(s=>{bread={};s.docs.forEach(d=>bread[d.id]=d.data());soft()},()=>{})]}
 
-$("#modeSw").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;location.hash=b.dataset.m==="admin"?"admin":"program"});
+$("#modeSw").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;location.hash=b.dataset.m==="admin"?"admin":"today"});
 $("#asSel").addEventListener("change",e=>{asId=e.target.value;store.set("arise-as",asId);render()});
 addEventListener("hashchange",()=>{if(openDay)closeDialog();window.scrollTo(0,0);render()});
 $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeDialog()});
