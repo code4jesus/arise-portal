@@ -79,6 +79,10 @@ Daily non-negotiables for each client, with a habit tracker.
 - **Admin → a client:** switch the shared items on or off for him, add items just for him, see his consistency and recent entries.
 - Stored in the same `docs` table under the collections `bread` (his daily entries), `devos`, `breadItems` and `breadCfg`. No database change needed.
 
+## Coach playbook
+
+Admin → Resources opens with your own pages, such as the content map. Each one is a row in `docs` under the collection `adminDocs` (`title`, `desc`, `html`, `order`, `updatedAt`). Only admins can read them, so keep their text in Supabase and out of this public repo. Change `updatedAt` when you edit one.
+
 ## Roadmap
 
 ### Open setup
