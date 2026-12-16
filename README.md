@@ -6,7 +6,7 @@ The 12-week ARISE coaching portal: client view (program, Daily Bread, calendar, 
 - **Hosting** is Vercel. Every push to `main` redeploys the site.
 - **Data and sign-in** are Supabase.
 
-It's a plain static site: `index.html`, `db.js` and `config.js`. There's no build step.
+It's a plain static site: `index.html`, `db.js` and `config.js`. The only build step is `build-quiz.sh`, which copies `index.html` to `quiz.html` with the free quiz's own link-preview title and description. Edit those in that script.
 
 ## Files
 
@@ -32,7 +32,7 @@ Push this folder to a repository, e.g. `arise-portal`.
 
 ### 3. Vercel (hosting)
 1. At vercel.com, go to **Add New → Project** and import the GitHub repo.
-2. Set Framework Preset to **Other**. Leave the build command empty and the output directory as the root.
+2. Set Framework Preset to **Other**. Leave the build command and output directory alone; `vercel.json` sets both.
 3. Click **Deploy**. From then on, every push to `main` updates the live site.
 
 ## Who can do what
